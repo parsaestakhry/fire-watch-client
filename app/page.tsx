@@ -62,7 +62,7 @@ export default function EmberLanding() {
           className="rounded-full px-5 py-2 text-sm font-medium"
           style={{ background: colors.ember, color: colors.ash }}
         >
-          Get API key
+          Get Started
         </button>
       </header>
 
