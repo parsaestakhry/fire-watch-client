@@ -93,7 +93,7 @@ export default function EmberLanding() {
           >
             Point a camera feed at Ember and get a fire/smoke verdict back in
             under 200ms — bounding box, confidence score, severity, all in one
-            response.
+            response. Powered by YOLO26. No LLM used.
           </p>
           <div className="mt-8 flex items-center gap-4">
             <button
@@ -111,7 +111,7 @@ export default function EmberLanding() {
           </div>
           <div className="mt-10 flex gap-8 text-sm">
             {[
-              ["98.4%", "recall on wildfire set"],
+              ["94%", "recall on wildfire set"],
               ["140ms", "avg. inference"],
               ["0.6%", "false-positive rate"],
             ].map(([n, l]) => (
