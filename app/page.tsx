@@ -1,5 +1,7 @@
-import { Flame } from "lucide-react";
+"use client";
 
+import { Flame } from "lucide-react";
+import Image from "next/image";
 const colors = {
   ash: "#0e0d0c",
   char: "#17140f",
@@ -150,39 +152,12 @@ export default function EmberLanding() {
           <div
             className="relative aspect-video"
             style={{
-              background:
-                "linear-gradient(135deg,#3a0f02 0%,#7a1f02 35%,#c73e0a 65%,#ff5a1f 85%,#ffb347 100%)",
+              backgroundImage: "url('/images/wildfire.jpg')",
+              backgroundSize: "cover",
+              width: 640,
+              height: 480,
             }}
-          >
-            <div
-              className="absolute"
-              style={{ top: "28%", left: "38%", width: "34%", height: "42%" }}
-            >
-              <div
-                className="w-full h-full rounded-sm"
-                style={{
-                  border: `2px solid ${colors.ember}`,
-                  boxShadow:
-                    "0 0 0 4px rgba(255,90,31,0.15), 0 0 24px rgba(255,90,31,0.35)",
-                }}
-              />
-              <span
-                className="absolute -top-6 left-0 text-xs px-2 py-0.5 rounded"
-                style={{ background: colors.ember, color: colors.ash }}
-              >
-                FIRE 96.2%
-              </span>
-            </div>
-            <div
-              className="absolute"
-              style={{ top: "8%", left: "60%", width: "22%", height: "20%" }}
-            >
-              <div className="w-full h-full rounded-sm border border-dashed border-white/50" />
-              <span className="absolute -top-6 left-0 text-xs px-2 py-0.5 rounded bg-white/15">
-                SMOKE 71.8%
-              </span>
-            </div>
-          </div>
+          ></div>
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm">Verdict</span>
@@ -303,7 +278,8 @@ export default function EmberLanding() {
           What comes back
         </h2>
         <p className="mb-12 max-w-lg" style={{ color: colors.smoke }}>
-          Every scan returns a clear read on what&apos;s in frame — no guesswork.
+          Every scan returns a clear read on what&apos;s in frame — no
+          guesswork.
         </p>
 
         <div className="grid lg:grid-cols-2 gap-8">
