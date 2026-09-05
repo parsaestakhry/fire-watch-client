@@ -406,6 +406,40 @@ export default function EmberLanding() {
         ))}
       </section>
 
+      <Divider />
+
+      {/* PRIVACY */}
+      <section className="max-w-6xl mx-auto px-6 py-20">
+        <div
+          className="rounded-lg border border-white/10 p-8 sm:p-10 grid sm:grid-cols-[auto,1fr] gap-6 items-start"
+          style={{ background: colors.char }}
+        >
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center"
+            style={{ background: "rgba(255,90,31,0.15)" }}
+          >
+            <Flame size={18} color={colors.ember} />
+          </div>
+          <div>
+            <h3
+              className="text-2xl font-semibold mb-2"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              Nothing leaves the device
+            </h3>
+            <p
+              className="text-sm leading-relaxed max-w-2xl"
+              style={{ color: colors.smoke }}
+            >
+              Detection runs entirely on local hardware — no frames, no video,
+              no metadata are ever sent to an LLM or any external server. The
+              model does its job on-device, and the only thing that leaves is
+              the JSON verdict, if you choose to send it somewhere.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="max-w-6xl mx-auto px-6 pb-24 text-center">
         <h2
