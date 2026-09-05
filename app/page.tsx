@@ -292,9 +292,13 @@ export default function EmberLanding() {
               className="aspect-video relative flex items-center justify-center"
               style={{ background: "linear-gradient(135deg,#1a2a1f,#0e0d0c)" }}
             >
-              <span className="text-xs" style={{ color: colors.smoke }}>
-                forest_cam_02.jpg
-              </span>
+              <Image
+                src={"/images/normal-forest.jpg"}
+                width={640}
+                height={480}
+                alt="Normal Forest picture "
+                loading="eager"
+              />
             </div>
             <div className="p-5">
               <div className="flex items-center justify-between mb-3">
@@ -323,22 +327,12 @@ export default function EmberLanding() {
             className="rounded-lg overflow-hidden border"
             style={{ borderColor: colors.emberDeep }}
           >
-            <div
-              className="aspect-video relative flex items-center justify-center"
-              style={{
-                background:
-                  "linear-gradient(135deg,#3a0f02 0%,#7a1f02 35%,#c73e0a 65%,#ff5a1f 85%,#ffb347 100%)",
-              }}
-            >
-              <div
-                className="w-1/2 h-1/2 rounded-sm"
-                style={{
-                  border: `2px solid ${colors.ember}`,
-                  boxShadow:
-                    "0 0 0 4px rgba(255,90,31,0.15), 0 0 24px rgba(255,90,31,0.35)",
-                }}
-              />
-            </div>
+            <Image
+              src={"/images/wildfire-2.jpg"}
+              alt="wildfire image second"
+              width={640}
+              height={480}
+            />
             <div className="p-5">
               <div className="flex items-center justify-between mb-3">
                 <span
@@ -356,7 +350,7 @@ export default function EmberLanding() {
               </div>
               <Divider />
               <div className="text-xs mt-3" style={{ color: colors.smoke }}>
-                confidence: 0.96 · objects: 1 · latency: 118ms
+                confidence: 0.91 · objects: 1 · latency: 118ms
               </div>
             </div>
           </div>
