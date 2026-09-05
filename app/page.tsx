@@ -149,15 +149,15 @@ export default function EmberLanding() {
               ANALYZING
             </span>
           </div>
-          <div
-            className="relative aspect-video"
-            style={{
-              backgroundImage: "url('/images/wildfire.jpg')",
-              backgroundSize: "cover",
-              width: 640,
-              height: 480,
-            }}
-          ></div>
+          <div className="relative aspect-video">
+            <Image
+              src={"/images/wildfire.jpg"}
+              alt="Wildfire detection image"
+              width={800}
+              height={480}
+              loading="eager"
+            />
+          </div>
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm">Verdict</span>
