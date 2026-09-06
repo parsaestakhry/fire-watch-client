@@ -34,37 +34,7 @@ export default function EmberLanding() {
       }}
     >
       {/* NAV */}
-      <header className="max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Flame size={20} color={colors.ember} fill={colors.ember} />
-          <span
-            className="text-lg font-semibold tracking-tight"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            EMBER
-          </span>
-        </div>
-        <nav
-          className="hidden sm:flex items-center gap-8 text-sm"
-          style={{ color: colors.smoke }}
-        >
-          <a href="#how" className="hover:text-[#efe6d8] transition-colors">
-            How it works
-          </a>
-          <a href="#results" className="hover:text-[#efe6d8] transition-colors">
-            Sample output
-          </a>
-          <a href="#specs" className="hover:text-[#efe6d8] transition-colors">
-            Specs
-          </a>
-        </nav>
-        <button
-          className="rounded-full px-5 py-2 text-sm font-medium"
-          style={{ background: colors.ember, color: colors.ash }}
-        >
-          Get Started
-        </button>
-      </header>
+      
 
       {/* HERO */}
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-20 grid lg:grid-cols-2 gap-12 items-center">
@@ -350,7 +320,7 @@ export default function EmberLanding() {
               </div>
               <Divider />
               <div className="text-xs mt-3" style={{ color: colors.smoke }}>
-                confidence: 0.91 · objects: 1 · latency: 118ms
+                confidence: 0.91 · objects: 4 · latency: 118ms
               </div>
             </div>
           </div>
