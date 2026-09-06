@@ -12,10 +12,10 @@ const colors = {
 export default function Login() {
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-6"
+      className="min-h-screen flex items-center justify-center px-6 "
       style={{ background: colors.ash, color: colors.paper, fontFamily: "'IBM Plex Mono', monospace" }}
     >
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm ">
         <div className="flex items-center justify-center gap-2 mb-8">
           <Flame size={22} color={colors.ember} fill={colors.ember} />
           <span className="text-lg font-semibold tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
