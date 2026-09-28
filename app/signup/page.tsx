@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, ChangeEvent, FormEvent } from "react";
+import { useState, ChangeEvent, FormEvent } from "react";
 import { Flame, CheckCircle2, XCircle, X } from "lucide-react";
 import { API_URL } from "../config/config";
 
