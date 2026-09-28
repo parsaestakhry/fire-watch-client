@@ -3,6 +3,8 @@
 import { useState, ChangeEvent, FormEvent } from "react";
 import { Flame, CheckCircle2, XCircle, X } from "lucide-react";
 import { API_URL } from "../config/config";
+import { setAuthCookies } from "../actions";
+import { redirect } from "next/navigation";
 
 const colors = {
   ash: "#0e0d0c",
@@ -94,12 +96,26 @@ export default function Login() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
+
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
         throw new Error(data.message || "Login failed");
       }
+
+      const accessToken = data.access_token ?? data.accessToken;
+      const refreshToken = data.refresh_token ?? data.refreshToken;
+
+      if (accessToken && refreshToken) {
+        await setAuthCookies(accessToken, refreshToken);
+      }
+
       setStatus("success");
       pushToast("success", "Logged in successfully.");
+
+      setTimeout(() => {
+        redirect("/");
+      }, 1000);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
       setStatus("error");
