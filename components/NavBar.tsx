@@ -1,7 +1,8 @@
-"use client"
+"use client";
 import { useState } from "react";
 import { Flame, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "./provider/AuthProvider";
 
 const colors = {
   ash: "#0e0d0c",
@@ -13,6 +14,9 @@ const colors = {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+
+  const auth = useAuth() as { isAuthenticated?: boolean } | undefined;
+  const isAuthenticated = auth?.isAuthenticated ?? false;
 
   const links = [
     { label: "How it works", href: "#how" },
@@ -58,20 +62,28 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden sm:flex items-center gap-3">
-          <a
-            href="/login"
-            className="text-sm px-4 py-2"
-            style={{ color: colors.paper }}
-          >
-            Log in
-          </a>
-          <a
-            href="/signup"
-            className="rounded-full px-5 py-2 text-sm font-medium"
-            style={{ background: colors.ember, color: colors.ash }}
-          >
-            Sign up
-          </a>
+          {isAuthenticated ? (
+            <span className="text-sm" style={{ color: colors.paper }}>
+              Welcome back
+            </span>
+          ) : (
+            <>
+              <a
+                href="/login"
+                className="text-sm px-4 py-2"
+                style={{ color: colors.paper }}
+              >
+                Log in
+              </a>
+              <a
+                href="/signup"
+                className="rounded-full px-5 py-2 text-sm font-medium"
+                style={{ background: colors.ember, color: colors.ash }}
+              >
+                Sign up
+              </a>
+            </>
+          )}
         </div>
 
         <button
@@ -105,20 +117,31 @@ export default function Navbar() {
             ))}
           </nav>
           <div className="flex flex-col gap-2 pt-2">
-            <a
-              href="/login"
-              className="text-sm py-2 text-center border border-white/15 rounded-md"
-              style={{ color: colors.paper }}
-            >
-              Log in
-            </a>
-            <a
-              href="/signup"
-              className="text-sm py-2 text-center rounded-md font-medium"
-              style={{ background: colors.ember, color: colors.ash }}
-            >
-              Sign up
-            </a>
+            {isAuthenticated ? (
+              <span
+                className="text-sm py-2 text-center"
+                style={{ color: colors.paper }}
+              >
+                Welcome back
+              </span>
+            ) : (
+              <>
+                <a
+                  href="/login"
+                  className="text-sm py-2 text-center border border-white/15 rounded-md"
+                  style={{ color: colors.paper }}
+                >
+                  Log in
+                </a>
+                <a
+                  href="/signup"
+                  className="text-sm py-2 text-center rounded-md font-medium"
+                  style={{ background: colors.ember, color: colors.ash }}
+                >
+                  Sign up
+                </a>
+              </>
+            )}
           </div>
         </div>
       )}
