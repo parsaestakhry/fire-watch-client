@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import {
   Flame,
   LayoutDashboard,
@@ -13,6 +13,7 @@ import {
   X,
   Plus,
 } from "lucide-react";
+import { API_URL } from "../config/config";
 
 const colors = {
   ash: "#0e0d0c",
@@ -22,6 +23,8 @@ const colors = {
   ember: "#ff5a1f",
   emberDeep: "#c73e0a",
 };
+
+const MAX_SIZE = 100 * 1024 * 1024;
 
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, active: true },
@@ -78,6 +81,62 @@ export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addCameraOpen, setAddCameraOpen] = useState(false);
 
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadName, setUploadName] = useState("");
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadError, setUploadError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const closeUpload = () => {
+    setUploadOpen(false);
+    setUploadName("");
+    setUploadFile(null);
+    setUploadError("");
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setUploadError("");
+    if (!file) return setUploadFile(null);
+
+    if (!file.type.startsWith("video/")) {
+      setUploadFile(null);
+      e.target.value = "";
+      return setUploadError("File must be a video.");
+    }
+    if (file.size > MAX_SIZE) {
+      setUploadFile(null);
+      e.target.value = "";
+      return setUploadError("File must be 10 MB or smaller.");
+    }
+    setUploadFile(file);
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadName.trim()) return setUploadError("File name is required.");
+    if (!uploadFile) return setUploadError("Please select a video file.");
+
+    const formData = new FormData();
+    formData.append("upload_name", uploadName.trim());
+    formData.append("file", uploadFile);
+
+    try {
+      setUploading(true);
+      const res = await fetch(`${API_URL}/uploads/upload`, {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload failed");
+      closeUpload();
+    } catch {
+      setUploadError("Upload failed. Please try again.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div
       className="min-h-screen flex"
@@ -87,6 +146,16 @@ export default function Dashboard() {
         fontFamily: "'IBM Plex Mono', monospace",
       }}
     >
+      <style>{`
+        @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes cardIn {
+          from { opacity: 0; transform: translateY(16px) scale(0.96); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-overlay { animation: overlayIn 0.2s ease-out; }
+        .modal-card { animation: cardIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+      `}</style>
+
       {/* SIDEBAR */}
       <aside
         className={`fixed sm:static z-40 inset-y-0 left-0 w-60 border-r border-white/10 flex flex-col transition-transform sm:translate-x-0 ${
@@ -223,9 +292,10 @@ export default function Dashboard() {
               <UploadCloud size={28} color={colors.smoke} />
               <p className="text-sm mt-4 mb-1">Run a detection</p>
               <p className="text-xs mb-5" style={{ color: colors.smoke }}>
-                Drop an image, video, or connect an RTSP feed.
+                Upload a video (max 10 MB) or connect an RTSP feed.
               </p>
               <button
+                onClick={() => setUploadOpen(true)}
                 className="rounded-md px-5 py-2 text-sm font-medium w-full"
                 style={{ background: colors.ember, color: colors.ash }}
               >
@@ -319,11 +389,11 @@ export default function Dashboard() {
       {/* ADD CAMERA MODAL */}
       {addCameraOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center px-6"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center px-6"
           style={{ background: "rgba(0,0,0,0.6)" }}
         >
           <div
-            className="w-full max-w-sm rounded-lg border border-white/10 p-6"
+            className="modal-card w-full max-w-sm rounded-lg border border-white/10 p-6"
             style={{ background: colors.char }}
           >
             <div className="flex items-center justify-between mb-5">
@@ -400,6 +470,106 @@ export default function Dashboard() {
                   style={{ background: colors.ember, color: colors.ash }}
                 >
                   Add camera
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* UPLOAD MODAL */}
+      {uploadOpen && (
+        <div
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center px-6"
+          style={{ background: "rgba(0,0,0,0.6)" }}
+        >
+          <div
+            className="modal-card w-full max-w-sm rounded-lg border border-white/10 p-6"
+            style={{ background: colors.char }}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <h2
+                className="text-lg font-semibold"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Upload video
+              </h2>
+              <button onClick={closeUpload} style={{ color: colors.smoke }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpload} className="space-y-4">
+              <div>
+                <label
+                  className="text-xs block mb-1.5"
+                  style={{ color: colors.smoke }}
+                >
+                  File name
+                </label>
+                <input
+                  type="text"
+                  value={uploadName}
+                  onChange={(e) => setUploadName(e.target.value)}
+                  placeholder="e.g. ridge_clip_01"
+                  className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                  style={{ color: colors.paper }}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="text-xs block mb-1.5"
+                  style={{ color: colors.smoke }}
+                >
+                  Video file (max 10 MB)
+                </label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="video/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full flex items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-2.5 text-sm transition-colors hover:border-[#ff5a1f]"
+                  style={{ color: colors.paper }}
+                >
+                  <UploadCloud size={15} />
+                  {uploadFile ? "Change file" : "Choose file"}
+                </button>
+                {uploadFile && (
+                  <p className="text-xs mt-1.5" style={{ color: colors.smoke }}>
+                    {uploadFile.name} ·{" "}
+                    {(uploadFile.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                )}
+              </div>
+
+              {uploadError && (
+                <p className="text-xs" style={{ color: colors.ember }}>
+                  {uploadError}
+                </p>
+              )}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={closeUpload}
+                  className="flex-1 rounded-md py-2.5 text-sm border border-white/15"
+                  style={{ color: colors.paper }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={uploading}
+                  className="flex-1 rounded-md py-2.5 text-sm font-medium disabled:opacity-50"
+                  style={{ background: colors.ember, color: colors.ash }}
+                >
+                  {uploading ? "Uploading..." : "Upload"}
                 </button>
               </div>
             </form>
