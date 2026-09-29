@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/NavBar";
-import { getSession } from "@/lib/session";
+import { verifySession } from "@/lib/session";
 import { AuthProvider } from "@/components/provider/AuthProvider";
+import { UserProvider } from "@/components/provider/UserProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const session = await getSession();
-  const initialAuthState = session !== null;
+  const user = await verifySession();
+  const initialAuthState = user !== null;
 
   return (
     <html
@@ -32,7 +33,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider initialAuthState={initialAuthState}>
-          <Navbar /> {children}
+          <UserProvider initialUser={user}>
+            <Navbar /> {children}
+          </UserProvider>
         </AuthProvider>
       </body>
     </html>
