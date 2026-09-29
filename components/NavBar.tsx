@@ -17,12 +17,94 @@ const colors = {
   ember: "#ff5a1f",
 };
 
+function UserChip({
+  user,
+  initials,
+  compact = false,
+}: {
+  user: UserPayloadType;
+  initials: string;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className="flex items-center gap-3 rounded-full border border-white/10 py-1.5 pl-1.5 pr-4 min-w-0"
+      style={{ background: "rgba(255,255,255,0.05)" }}
+    >
+      <div
+        className={`${compact ? "w-10 h-10" : "w-9 h-9"} shrink-0 rounded-full flex items-center justify-center text-xs font-bold`}
+        style={{
+          background: `linear-gradient(135deg, ${colors.ember}, #ff8a4c)`,
+          color: colors.ash,
+          boxShadow: "0 0 0 2px rgba(255,90,31,0.35)",
+        }}
+      >
+        {initials || "U"}
+      </div>
+      <div className="flex flex-col min-w-0 leading-tight">
+        <span
+          className="text-sm font-semibold truncate"
+          style={{ color: colors.paper }}
+        >
+          {user.first_name} {user.last_name}
+        </span>
+        <span
+          className="text-[11px] truncate max-w-[180px]"
+          style={{ color: colors.smoke }}
+        >
+          {user.email}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function AuthLinks({ mobile = false }: { mobile?: boolean }) {
+  return mobile ? (
+    <>
+      <a
+        href="/login"
+        className="text-sm py-2 text-center border border-white/15 rounded-md"
+        style={{ color: colors.paper }}
+      >
+        Log in
+      </a>
+      <a
+        href="/signup"
+        className="text-sm py-2 text-center rounded-md font-medium"
+        style={{ background: colors.ember, color: colors.ash }}
+      >
+        Sign up
+      </a>
+    </>
+  ) : (
+    <>
+      <a
+        href="/login"
+        className="text-sm px-4 py-2"
+        style={{ color: colors.paper }}
+      >
+        Log in
+      </a>
+      <a
+        href="/signup"
+        className="rounded-full px-5 py-2 text-sm font-medium"
+        style={{ background: colors.ember, color: colors.ash }}
+      >
+        Sign up
+      </a>
+    </>
+  );
+}
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const auth = useAuth() as { isAuthenticated?: boolean } | undefined;
   const isAuthenticated = auth?.isAuthenticated ?? false;
-  const user = useUser() as unknown as UserPayloadType;
+
+  const ctx = useUser() as UserContextType;
+  const user = (ctx?.user ?? ctx) as UserPayloadType | undefined;
 
   const links = [
     { label: "How it works", href: "#how" },
@@ -30,7 +112,6 @@ export default function Navbar() {
     { label: "Specs", href: "#specs" },
   ];
 
-  // Generate initials for the user avatar
   const initials =
     `${user?.first_name?.[0] || ""}${user?.last_name?.[0] || ""}`.toUpperCase();
 
@@ -72,128 +153,83 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Auth / User Info */}
-
         <div className="hidden sm:flex items-center gap-3">
           {isAuthenticated && user ? (
-            <div className="flex items-center gap-3">
-              <div
-                className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold"
-                style={{ background: colors.ember, color: colors.ash }}
-              >
-                {initials || "U"}
-              </div>
-              <div className="flex flex-col leading-tight">
-                <span
-                  className="text-sm font-medium"
-                  style={{ color: colors.paper }}
-                >
-                  {user.first_name} {user.last_name}
-                </span>
-                <span className="text-xs" style={{ color: colors.smoke }}>
-                  {user.email}
-                </span>
-              </div>
-            </div>
-          ) : !isAuthenticated ? (
-            <>
-              <a
-                href="/login"
-                className="text-sm px-4 py-2"
-                style={{ color: colors.paper }}
-              >
-                Log in
-              </a>
-              <a
-                href="/signup"
-                className="rounded-full px-5 py-2 text-sm font-medium"
-                style={{ background: colors.ember, color: colors.ash }}
-              >
-                Sign up
-              </a>
-            </>
-          ) : null}
+            <UserChip user={user} initials={initials} />
+          ) : (
+            <AuthLinks />
+          )}
         </div>
 
         <button
-          className="sm:hidden"
+          className="sm:hidden relative w-[22px] h-[22px]"
           style={{ color: colors.paper }}
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
         >
-          {open ? <X size={22} /> : <Menu size={22} />}
+          <Menu
+            size={22}
+            className={`absolute inset-0 transition-all duration-300 ${
+              open
+                ? "opacity-0 rotate-90 scale-50"
+                : "opacity-100 rotate-0 scale-100"
+            }`}
+          />
+          <X
+            size={22}
+            className={`absolute inset-0 transition-all duration-300 ${
+              open
+                ? "opacity-100 rotate-0 scale-100"
+                : "opacity-0 -rotate-90 scale-50"
+            }`}
+          />
         </button>
       </div>
 
-      {open && (
-        <div
-          className="sm:hidden border-t border-white/10 px-6 py-4 space-y-4"
-          style={{ background: colors.char }}
-        >
-          <nav
-            className="flex flex-col gap-3 text-sm"
-            style={{ color: colors.smoke }}
+      {/* Animated mobile menu */}
+      <div
+        className={`sm:hidden grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out ${
+          open
+            ? "grid-rows-[1fr] opacity-100 visible"
+            : "grid-rows-[0fr] opacity-0 invisible"
+        }`}
+        aria-hidden={!open}
+      >
+        <div className="overflow-hidden">
+          <div
+            className={`border-t border-white/10 px-6 py-4 space-y-4 transition-transform duration-300 ease-out ${
+              open ? "translate-y-0" : "-translate-y-2"
+            }`}
+            style={{ background: colors.char }}
           >
-            {links.map((l) => (
-              <a
-                key={l.label}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className="hover:text-[#efe6d8]"
-              >
-                {l.label}
-              </a>
-            ))}
-          </nav>
+            <nav
+              className="flex flex-col gap-3 text-sm"
+              style={{ color: colors.smoke }}
+            >
+              {links.map((l) => (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="hover:text-[#efe6d8]"
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
 
-          {/* Mobile Auth / User Info */}
-          <div className="flex flex-col gap-2 pt-2">
-            {isAuthenticated && user ? (
-              <div
-                className="flex items-center gap-3 py-3 px-3 rounded-lg"
-                style={{ background: "rgba(255,255,255,0.05)" }}
-              >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
-                  style={{ background: colors.ember, color: colors.ash }}
-                >
-                  {initials || "U"}
-                </div>
-                <div className="flex flex-col overflow-hidden">
-                  <span
-                    className="text-sm font-medium truncate"
-                    style={{ color: colors.paper }}
-                  >
-                    {user.first_name} {user.last_name}
-                  </span>
-                  <span
-                    className="text-xs truncate"
-                    style={{ color: colors.smoke }}
-                  >
-                    {user.email}
-                  </span>
-                </div>
-              </div>
-            ) : !isAuthenticated ? (
-              <>
-                <a
-                  href="/login"
-                  className="text-sm py-2 text-center border border-white/15 rounded-md"
-                  style={{ color: colors.paper }}
-                >
-                  Log in
-                </a>
-                <a
-                  href="/signup"
-                  className="text-sm py-2 text-center rounded-md font-medium"
-                  style={{ background: colors.ember, color: colors.ash }}
-                >
-                  Sign up
-                </a>
-              </>
-            ) : null}
+            {/* Mobile Auth / User Info */}
+            <div className="flex flex-col gap-2 pt-2">
+              {isAuthenticated && user ? (
+                <UserChip user={user} initials={initials} compact />
+              ) : (
+                <AuthLinks mobile />
+              )}
+            </div>
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }
