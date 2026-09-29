@@ -5,14 +5,16 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 
 export type UserPayloadType = {
   email: string;
-  tokenType: string;
-  iat: number;
-  exp: number;
+  first_name: string;
+  last_name: string;
+  password_hash: string;
+  access_token: string;
+  refresh_token: string;
 };
 
 type UserContextType = {
   user: UserPayloadType | null;
-  setUser: Dispatch<SetStateAction<UserPayloadType | null>>;
+  setUser: (payload: UserPayloadType) => void;
 };
 
 const UserContext = createContext<UserContextType | undefined>(undefined);

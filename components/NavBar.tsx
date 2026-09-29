@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Flame, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "./provider/AuthProvider";
+import { UserPayloadType, useUser } from "./provider/UserProvider";
 
 const colors = {
   ash: "#0e0d0c",
@@ -17,6 +18,8 @@ export default function Navbar() {
 
   const auth = useAuth() as { isAuthenticated?: boolean } | undefined;
   const isAuthenticated = auth?.isAuthenticated ?? false;
+  const user = useUser() as unknown as UserPayloadType;
+
 
   const links = [
     { label: "How it works", href: "#how" },
