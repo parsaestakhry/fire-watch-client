@@ -34,7 +34,6 @@ export default function EmberLanding() {
       }}
     >
       {/* NAV */}
-      
 
       {/* HERO */}
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-20 grid lg:grid-cols-2 gap-12 items-center">
@@ -66,12 +65,17 @@ export default function EmberLanding() {
             response. Powered by YOLO26. No LLM used.
           </p>
           <div className="mt-8 flex items-center gap-4">
-            <button
-              className="rounded-md px-6 py-2.5 font-medium"
-              style={{ background: colors.ember, color: colors.ash }}
-            >
-              Run a detection
-            </button>
+            <div className="aura text-orange-600">
+              <div className="card bg-base-100 text-base-content">
+                <a
+                  href="/dashboard"
+                  className="rounded-md px-6 py-2.5 font-medium"
+                  style={{ background: colors.ember, color: colors.ash }}
+                >
+                  Run a detection
+                </a>
+              </div>
+            </div>
             <button
               className="rounded-md px-6 py-2.5 border border-white/15"
               style={{ color: colors.paper }}

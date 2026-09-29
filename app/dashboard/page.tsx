@@ -1,0 +1,411 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Flame,
+  LayoutDashboard,
+  Video,
+  Bell,
+  Settings,
+  UploadCloud,
+  LogOut,
+  Menu,
+  X,
+  Plus,
+} from "lucide-react";
+
+const colors = {
+  ash: "#0e0d0c",
+  char: "#17140f",
+  smoke: "#a89f92",
+  paper: "#efe6d8",
+  ember: "#ff5a1f",
+  emberDeep: "#c73e0a",
+};
+
+const navItems = [
+  { label: "Dashboard", icon: LayoutDashboard, active: true },
+  { label: "Feeds", icon: Video },
+  { label: "Alerts", icon: Bell },
+  { label: "Settings", icon: Settings },
+];
+
+const detections = [
+  {
+    feed: "ridge_north_cam",
+    verdict: "FIRE DETECTED",
+    conf: "96.2%",
+    time: "2 min ago",
+    alert: true,
+  },
+  {
+    feed: "forest_cam_02",
+    verdict: "Clear",
+    conf: "0.02%",
+    time: "6 min ago",
+    alert: false,
+  },
+  {
+    feed: "valley_east_cam",
+    verdict: "SMOKE DETECTED",
+    conf: "74.1%",
+    time: "14 min ago",
+    alert: true,
+  },
+  {
+    feed: "ranger_tower_01",
+    verdict: "Clear",
+    conf: "0.01%",
+    time: "22 min ago",
+    alert: false,
+  },
+  {
+    feed: "ridge_north_cam",
+    verdict: "Clear",
+    conf: "0.03%",
+    time: "31 min ago",
+    alert: false,
+  },
+];
+
+function Divider() {
+  return (
+    <div className="h-px" style={{ background: "rgba(239,230,216,0.1)" }} />
+  );
+}
+
+export default function Dashboard() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [addCameraOpen, setAddCameraOpen] = useState(false);
+
+  return (
+    <div
+      className="min-h-screen flex"
+      style={{
+        background: colors.ash,
+        color: colors.paper,
+        fontFamily: "'IBM Plex Mono', monospace",
+      }}
+    >
+      {/* SIDEBAR */}
+      <aside
+        className={`fixed sm:static z-40 inset-y-0 left-0 w-60 border-r border-white/10 flex flex-col transition-transform sm:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+        style={{ background: colors.char }}
+      >
+        <div className="flex items-center gap-2 px-6 py-5 border-b border-white/10">
+          <Flame size={20} color={colors.ember} fill={colors.ember} />
+          <span
+            className="text-lg font-semibold tracking-tight"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            EMBER
+          </span>
+        </div>
+
+        <nav className="flex-1 px-3 py-6 space-y-1">
+          {navItems.map(({ label, icon: Icon, active }) => (
+            <a
+              key={label}
+              href="#"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors"
+              style={{
+                background: active ? "rgba(255,90,31,0.12)" : "transparent",
+                color: active ? colors.ember : colors.smoke,
+              }}
+            >
+              <Icon size={16} />
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="px-3 py-4 border-t border-white/10">
+          <a
+            href="/login"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm"
+            style={{ color: colors.smoke }}
+          >
+            <LogOut size={16} />
+            Log out
+          </a>
+        </div>
+      </aside>
+
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-30 sm:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* MAIN */}
+      <div className="flex-1 min-w-0">
+        {/* TOPBAR */}
+        <header
+          className="flex items-center justify-between px-6 py-4 border-b border-white/10 sticky top-0 z-20"
+          style={{ background: "rgba(14,13,12,0.9)" }}
+        >
+          <div className="flex items-center gap-3">
+            <button
+              className="sm:hidden"
+              style={{ color: colors.paper }}
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+            >
+              {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <h1
+              className="text-lg font-semibold"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              Dashboard
+            </h1>
+          </div>
+          <div className="flex items-center gap-4">
+            <div
+              className="hidden sm:flex items-center gap-2 text-xs"
+              style={{ color: colors.smoke }}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full animate-pulse"
+                style={{ background: colors.ember }}
+              />
+              4 feeds live
+            </div>
+            <button
+              onClick={() => setAddCameraOpen(true)}
+              className="flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium"
+              style={{ background: colors.ember, color: colors.ash }}
+            >
+              <Plus size={15} />
+              Add camera
+            </button>
+          </div>
+        </header>
+
+        <main className="px-6 py-8 space-y-8 max-w-6xl">
+          {/* STAT CARDS */}
+          <div className="grid sm:grid-cols-4 gap-4">
+            {[
+              ["4", "active feeds"],
+              ["2", "active alerts"],
+              ["140ms", "avg. latency"],
+              ["1,204", "scans today"],
+            ].map(([n, l]) => (
+              <div
+                key={l}
+                className="rounded-lg border border-white/10 p-5"
+                style={{ background: colors.char }}
+              >
+                <div
+                  className="text-2xl"
+                  style={{
+                    fontFamily: "'Space Grotesk', sans-serif",
+                    color: colors.ember,
+                  }}
+                >
+                  {n}
+                </div>
+                <div className="text-xs mt-1" style={{ color: colors.smoke }}>
+                  {l}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-6">
+            {/* UPLOAD PANEL */}
+            <div
+              className="lg:col-span-1 rounded-lg border border-dashed border-white/20 p-8 flex flex-col items-center justify-center text-center"
+              style={{ background: colors.char }}
+            >
+              <UploadCloud size={28} color={colors.smoke} />
+              <p className="text-sm mt-4 mb-1">Run a detection</p>
+              <p className="text-xs mb-5" style={{ color: colors.smoke }}>
+                Drop an image, video, or connect an RTSP feed.
+              </p>
+              <button
+                className="rounded-md px-5 py-2 text-sm font-medium w-full"
+                style={{ background: colors.ember, color: colors.ash }}
+              >
+                Upload file
+              </button>
+            </div>
+
+            {/* RECENT DETECTIONS */}
+            <div
+              className="lg:col-span-2 rounded-lg border border-white/10 overflow-hidden"
+              style={{ background: colors.char }}
+            >
+              <div className="px-5 py-3 text-sm border-b border-white/10">
+                Recent detections
+              </div>
+              <div>
+                {detections.map((d, i) => (
+                  <div key={i}>
+                    <div className="flex items-center justify-between px-5 py-3.5 text-sm">
+                      <div>
+                        <div style={{ color: colors.paper }}>{d.feed}</div>
+                        <div
+                          className="text-xs mt-0.5"
+                          style={{ color: colors.smoke }}
+                        >
+                          {d.time}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span
+                          className="text-xs px-2.5 py-1 rounded"
+                          style={
+                            d.alert
+                              ? {
+                                  background: colors.emberDeep,
+                                  color: colors.paper,
+                                }
+                              : {
+                                  border: "1px solid rgba(255,255,255,0.2)",
+                                  color: colors.smoke,
+                                }
+                          }
+                        >
+                          {d.verdict}
+                        </span>
+                        <div
+                          className="text-xs mt-1"
+                          style={{ color: colors.smoke }}
+                        >
+                          {d.conf}
+                        </div>
+                      </div>
+                    </div>
+                    {i < detections.length - 1 && <Divider />}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* ACTIVE ALERT BANNER */}
+          <div
+            className="rounded-lg border p-5 flex items-center gap-4"
+            style={{
+              borderColor: colors.emberDeep,
+              background: "rgba(199,62,10,0.08)",
+            }}
+          >
+            <Flame size={20} color={colors.ember} />
+            <div className="flex-1">
+              <div
+                className="text-sm"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Active alert — ridge_north_cam
+              </div>
+              <div className="text-xs mt-0.5" style={{ color: colors.smoke }}>
+                Fire detected at 96.2% confidence, 2 minutes ago.
+              </div>
+            </div>
+            <button
+              className="text-xs px-4 py-2 rounded-md border border-white/15"
+              style={{ color: colors.paper }}
+            >
+              View feed
+            </button>
+          </div>
+        </main>
+      </div>
+
+      {/* ADD CAMERA MODAL */}
+      {addCameraOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center px-6"
+          style={{ background: "rgba(0,0,0,0.6)" }}
+        >
+          <div
+            className="w-full max-w-sm rounded-lg border border-white/10 p-6"
+            style={{ background: colors.char }}
+          >
+            <div className="flex items-center justify-between mb-5">
+              <h2
+                className="text-lg font-semibold"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Add camera
+              </h2>
+              <button
+                onClick={() => setAddCameraOpen(false)}
+                style={{ color: colors.smoke }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form className="space-y-4">
+              <div>
+                <label
+                  className="text-xs block mb-1.5"
+                  style={{ color: colors.smoke }}
+                >
+                  Camera name
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. ridge_north_cam"
+                  className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                  style={{ color: colors.paper }}
+                />
+              </div>
+              <div>
+                <label
+                  className="text-xs block mb-1.5"
+                  style={{ color: colors.smoke }}
+                >
+                  Stream URL
+                </label>
+                <input
+                  type="text"
+                  placeholder="rtsp://192.168.1.20:554/stream"
+                  className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                  style={{ color: colors.paper }}
+                />
+              </div>
+              <div>
+                <label
+                  className="text-xs block mb-1.5"
+                  style={{ color: colors.smoke }}
+                >
+                  Location (optional)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. North Ridge"
+                  className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                  style={{ color: colors.paper }}
+                />
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setAddCameraOpen(false)}
+                  className="flex-1 rounded-md py-2.5 text-sm border border-white/15"
+                  style={{ color: colors.paper }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="flex-1 rounded-md py-2.5 text-sm font-medium"
+                  style={{ background: colors.ember, color: colors.ash }}
+                >
+                  Add camera
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
