@@ -12,7 +12,7 @@ export async function getSession() {
     return null;
   }
 
-  return { isAuthenticated: true };
+  return { isAuthenticated: true, access_token: access_token };
 }
 
 export async function verifySession(): Promise<UserPayloadType | null> {
