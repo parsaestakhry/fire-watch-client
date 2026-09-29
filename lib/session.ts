@@ -1,4 +1,6 @@
 "use server";
+import { API_URL } from "@/app/config/config";
+import type { UserPayloadType } from "@/components/provider/UserProvider";
 import { cookies } from "next/headers";
 
 export async function getSession() {
@@ -11,4 +13,33 @@ export async function getSession() {
   }
 
   return { isAuthenticated: true };
+}
+
+export async function verifySession(): Promise<UserPayloadType | null> {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access_token")?.value;
+
+  if (!accessToken) {
+    return null;
+  }
+
+  const verifyUrl = new URL(`${API_URL}/users/verify`);
+  verifyUrl.searchParams.set("token", accessToken);
+
+  const result = await fetch(verifyUrl, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (result.status === 401 || result.status === 403) {
+    return null;
+  }
+
+  if (!result.ok) {
+    throw new Error("Request Failed");
+  }
+
+  return (await result.json()) as UserPayloadType;
 }
