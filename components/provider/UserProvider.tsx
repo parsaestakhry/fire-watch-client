@@ -10,6 +10,7 @@ export type UserPayloadType = {
   password_hash: string;
   access_token: string;
   refresh_token: string;
+  id: number;
 };
 
 export type UserContextType = {

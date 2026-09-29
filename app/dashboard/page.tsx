@@ -14,7 +14,7 @@ import {
   Plus,
 } from "lucide-react";
 import { API_URL } from "../config/config";
-import { getSession } from "@/lib/session";
+import { getSession, verifySession } from "@/lib/session";
 
 const colors = {
   ash: "#0e0d0c",
@@ -119,16 +119,17 @@ export default function Dashboard() {
     if (!uploadName.trim()) return setUploadError("File name is required.");
     if (!uploadFile) return setUploadError("Please select a video file.");
 
+    const session = await getSession();
+    const userSession = await verifySession();
+
     const formData = new FormData();
     formData.append("upload_name", uploadName.trim());
+    formData.append("user_id", String(userSession?.id ?? ""));
     formData.append("file", uploadFile);
 
-    const session = await getSession();
     if (!session?.isAuthenticated || !session.access_token) {
       return setUploadError("Please sign in to upload a video.");
     }
-
-    console.log(session);
 
     try {
       setUploading(true);
