@@ -49,7 +49,7 @@ function UserChip({
           {user.first_name} {user.last_name}
         </span>
         <span
-          className="text-[11px] truncate max-w-[180px]"
+          className="text-[11px] truncate max-w-45"
           style={{ color: colors.smoke }}
         >
           {user.email}
@@ -162,7 +162,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="sm:hidden relative w-[22px] h-[22px]"
+          className="sm:hidden relative w-5.5 h-5.5"
           style={{ color: colors.paper }}
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
