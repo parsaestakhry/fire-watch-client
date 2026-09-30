@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { API_URL } from "../config/config";
 import { getSession, verifySession } from "@/lib/session";
+import { UploadCard, type UploadDTO } from "@/components/UploadCard";
 
 const colors = {
   ash: "#0e0d0c",
@@ -27,26 +28,12 @@ const colors = {
 
 const MAX_SIZE = 100 * 1024 * 1024;
 
-export interface UploadDTO {
-  id: number;
-  upload_path: string;
-  upload_name: string;
-  user_id: number;
-  created_at: Date;
-}
-
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, active: true },
   { label: "Feeds", icon: Video },
   { label: "Alerts", icon: Bell },
   { label: "Settings", icon: Settings },
 ];
-
-function Divider() {
-  return (
-    <div className="h-px" style={{ background: "rgba(239,230,216,0.1)" }} />
-  );
-}
 
 export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -369,34 +356,11 @@ export default function Dashboard() {
                   </p>
                 ) : (
                   uploads.map((upload, index) => (
-                    <div key={upload.id}>
-                      <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-                        <div className="min-w-0">
-                          <div
-                            className="truncate"
-                            style={{ color: colors.paper }}
-                          >
-                            {upload.upload_name}
-                          </div>
-                          <div
-                            className="text-xs mt-0.5"
-                            style={{ color: colors.smoke }}
-                          >
-                            {upload.created_at.toLocaleString()}
-                          </div>
-                        </div>
-                        <a
-                          href={upload.upload_path}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="shrink-0 text-xs"
-                          style={{ color: colors.ember }}
-                        >
-                          View video
-                        </a>
-                      </div>
-                      {index < uploads.length - 1 && <Divider />}
-                    </div>
+                    <UploadCard
+                      key={upload.id}
+                      upload={upload}
+                      isLast={index === uploads.length - 1}
+                    />
                   ))
                 )}
               </div>
