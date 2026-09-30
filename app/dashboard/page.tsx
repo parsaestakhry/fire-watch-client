@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Flame,
   LayoutDashboard,
@@ -27,49 +27,19 @@ const colors = {
 
 const MAX_SIZE = 100 * 1024 * 1024;
 
+export interface UploadDTO {
+  id: number;
+  upload_path: string;
+  upload_name: string;
+  user_id: number;
+  created_at: Date;
+}
+
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, active: true },
   { label: "Feeds", icon: Video },
   { label: "Alerts", icon: Bell },
   { label: "Settings", icon: Settings },
-];
-
-const detections = [
-  {
-    feed: "ridge_north_cam",
-    verdict: "FIRE DETECTED",
-    conf: "96.2%",
-    time: "2 min ago",
-    alert: true,
-  },
-  {
-    feed: "forest_cam_02",
-    verdict: "Clear",
-    conf: "0.02%",
-    time: "6 min ago",
-    alert: false,
-  },
-  {
-    feed: "valley_east_cam",
-    verdict: "SMOKE DETECTED",
-    conf: "74.1%",
-    time: "14 min ago",
-    alert: true,
-  },
-  {
-    feed: "ranger_tower_01",
-    verdict: "Clear",
-    conf: "0.01%",
-    time: "22 min ago",
-    alert: false,
-  },
-  {
-    feed: "ridge_north_cam",
-    verdict: "Clear",
-    conf: "0.03%",
-    time: "31 min ago",
-    alert: false,
-  },
 ];
 
 function Divider() {
@@ -81,6 +51,10 @@ function Divider() {
 export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addCameraOpen, setAddCameraOpen] = useState(false);
+  const [uploads, setUploads] = useState<UploadDTO[]>([]);
+  const [uploadsLoading, setUploadsLoading] = useState(true);
+  const [uploadsError, setUploadsError] = useState("");
+  const [uploadsVersion, setUploadsVersion] = useState(0);
 
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadName, setUploadName] = useState("");
@@ -142,12 +116,60 @@ export default function Dashboard() {
       });
       if (!res.ok) throw new Error("Upload failed");
       closeUpload();
+      setUploadsVersion((version) => version + 1);
     } catch {
       setUploadError("Upload failed. Please try again.");
     } finally {
       setUploading(false);
     }
   };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchUploads = async () => {
+      try {
+        const [session, userSession] = await Promise.all([
+          getSession(),
+          verifySession(),
+        ]);
+
+        if (!session?.access_token || !userSession) {
+          throw new Error("Please sign in to view uploads.");
+        }
+
+        const res = await fetch(
+          `${API_URL}/uploads/get-uploads?id=${userSession.id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          },
+        );
+        if (!res.ok) throw new Error("Unable to load uploads.");
+
+        const data: UploadDTO[] = await res.json();
+        if (!cancelled) {
+          setUploads(
+            data.map((upload) => ({
+              ...upload,
+              created_at: new Date(String(upload.created_at)),
+            })),
+          );
+          setUploadsError("");
+        }
+      } catch {
+        if (!cancelled) setUploadsError("Unable to load uploads.");
+      } finally {
+        if (!cancelled) setUploadsLoading(false);
+      }
+    };
+
+    void fetchUploads();
+    return () => {
+      cancelled = true;
+    };
+  }, [uploadsVersion]);
 
   return (
     <div
@@ -324,46 +346,59 @@ export default function Dashboard() {
                 Recent detections
               </div>
               <div>
-                {detections.map((d, i) => (
-                  <div key={i}>
-                    <div className="flex items-center justify-between px-5 py-3.5 text-sm">
-                      <div>
-                        <div style={{ color: colors.paper }}>{d.feed}</div>
-                        <div
-                          className="text-xs mt-0.5"
-                          style={{ color: colors.smoke }}
-                        >
-                          {d.time}
+                {uploadsLoading ? (
+                  <p
+                    className="px-5 py-4 text-sm"
+                    style={{ color: colors.smoke }}
+                  >
+                    Loading uploads...
+                  </p>
+                ) : uploadsError ? (
+                  <p
+                    className="px-5 py-4 text-sm"
+                    style={{ color: colors.smoke }}
+                  >
+                    {uploadsError}
+                  </p>
+                ) : uploads.length === 0 ? (
+                  <p
+                    className="px-5 py-4 text-sm"
+                    style={{ color: colors.smoke }}
+                  >
+                    No uploads yet.
+                  </p>
+                ) : (
+                  uploads.map((upload, index) => (
+                    <div key={upload.id}>
+                      <div className="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
+                        <div className="min-w-0">
+                          <div
+                            className="truncate"
+                            style={{ color: colors.paper }}
+                          >
+                            {upload.upload_name}
+                          </div>
+                          <div
+                            className="text-xs mt-0.5"
+                            style={{ color: colors.smoke }}
+                          >
+                            {upload.created_at.toLocaleString()}
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <span
-                          className="text-xs px-2.5 py-1 rounded"
-                          style={
-                            d.alert
-                              ? {
-                                  background: colors.emberDeep,
-                                  color: colors.paper,
-                                }
-                              : {
-                                  border: "1px solid rgba(255,255,255,0.2)",
-                                  color: colors.smoke,
-                                }
-                          }
+                        <a
+                          href={upload.upload_path}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="shrink-0 text-xs"
+                          style={{ color: colors.ember }}
                         >
-                          {d.verdict}
-                        </span>
-                        <div
-                          className="text-xs mt-1"
-                          style={{ color: colors.smoke }}
-                        >
-                          {d.conf}
-                        </div>
+                          View video
+                        </a>
                       </div>
+                      {index < uploads.length - 1 && <Divider />}
                     </div>
-                    {i < detections.length - 1 && <Divider />}
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
