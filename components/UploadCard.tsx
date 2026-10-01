@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export interface UploadDTO {
   id: number;
   upload_path: string;
@@ -24,15 +26,13 @@ export function UploadCard({
             {upload.created_at.toLocaleString()}
           </div>
         </div>
-        <a
-          href={upload.upload_path}
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          href={`/dashboard/${upload.id}`}
           className="shrink-0 text-xs"
           style={{ color: "#ff5a1f" }}
         >
           View video
-        </a>
+        </Link>
       </div>
       {!isLast && (
         <div className="h-px" style={{ background: "rgba(239,230,216,0.1)" }} />
