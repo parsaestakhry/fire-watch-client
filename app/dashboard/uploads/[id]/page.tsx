@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { API_URL } from "@/app/config/config";
 import { getSession, verifySession } from "@/lib/session";
-import type { UploadDTO } from "@/components/UploadCard";
 
 export default async function Page({
   params,
@@ -17,25 +16,19 @@ export default async function Page({
   const [session, user] = await Promise.all([getSession(), verifySession()]);
   if (!session?.access_token || !user) redirect("/login");
 
-  const response = await fetch(`${API_URL}/uploads`, {
-    headers: { Authorization: `Bearer ${session.access_token}` },
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    return (
-      <main className="min-h-screen bg-[#0e0d0c] px-6 py-10 text-[#efe6d8]">
-        <p>Unable to load this upload.</p>
-        <Link href="/dashboard" className="mt-4 inline-block text-[#ff5a1f]">
-          Back to dashboard
-        </Link>
-      </main>
-    );
-  }
-
-  const uploads = (await response.json()) as UploadDTO[];
+  const uploadsResponse = await fetch(
+    `${API_URL}/uploads/get-uploads?id=${user.id}`,
+    {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+      cache: "no-store",
+    },
+  );
+  const uploads: {
+    id: number;
+    upload_name: string;
+    created_at: string;
+  }[] = uploadsResponse.ok ? await uploadsResponse.json() : [];
   const upload = uploads.find((item) => item.id === uploadId);
-  if (!upload) notFound();
 
   return (
     <main
@@ -51,18 +44,20 @@ export default async function Page({
             className="text-2xl font-semibold"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
-            {upload.upload_name}
+            {upload?.upload_name ?? `Upload ${uploadId}`}
           </h1>
-          <p className="mt-2 text-xs text-[#a89f92]">
-            Uploaded {new Date(upload.created_at).toLocaleString()}
-          </p>
+          {upload && (
+            <p className="mt-2 text-xs text-[#a89f92]">
+              Uploaded {new Date(upload.created_at).toLocaleString()}
+            </p>
+          )}
         </header>
         <video
           className="aspect-video w-full bg-black"
           controls
           playsInline
           preload="metadata"
-          src={`${API_URL}/uploads/${uploadId}/stream`}
+          src={`/api/uploads/${uploadId}/stream`}
         >
           Your browser does not support video playback.
         </video>
