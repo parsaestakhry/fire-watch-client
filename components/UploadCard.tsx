@@ -27,7 +27,7 @@ export function UploadCard({
           </div>
         </div>
         <Link
-          href={`/dashboard/${upload.id}`}
+          href={`/dashboard/uploads/${upload.id}`}
           className="shrink-0 text-xs"
           style={{ color: "#ff5a1f" }}
         >

@@ -7,18 +7,17 @@ import type { UploadDTO } from "@/components/UploadCard";
 export default async function Page({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 }) {
-  const { slug } = await params;
-  const uploadId = Number(slug);
+  const { id } = await params;
+  const uploadId = Number(id);
 
   if (!Number.isSafeInteger(uploadId) || uploadId < 1) notFound();
 
   const [session, user] = await Promise.all([getSession(), verifySession()]);
-
   if (!session?.access_token || !user) redirect("/login");
 
-  const response = await fetch(`${API_URL}/uploads/get-uploads?id=${user.id}`, {
+  const response = await fetch(`${API_URL}/uploads`, {
     headers: { Authorization: `Bearer ${session.access_token}` },
     cache: "no-store",
   });
@@ -36,12 +35,7 @@ export default async function Page({
 
   const uploads = (await response.json()) as UploadDTO[];
   const upload = uploads.find((item) => item.id === uploadId);
-
   if (!upload) notFound();
-
-  const videoUrl = /^https?:\/\//i.test(upload.upload_path)
-    ? upload.upload_path
-    : new URL(upload.upload_path.replace(/^\/+/, ""), `${API_URL}/`).toString();
 
   return (
     <main
@@ -68,7 +62,7 @@ export default async function Page({
           controls
           playsInline
           preload="metadata"
-          src={videoUrl}
+          src={`${API_URL}/uploads/${uploadId}/stream`}
         >
           Your browser does not support video playback.
         </video>
