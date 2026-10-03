@@ -30,12 +30,23 @@ export default async function Page({
   }[] = uploadsResponse.ok ? await uploadsResponse.json() : [];
   const upload = uploads.find((item) => item.id === uploadId);
 
+  const videos = [
+    {
+      label: "Original",
+      src: `/api/uploads/${uploadId}/stream`,
+    },
+    {
+      label: "AI processed",
+      src: `/api/uploads/${uploadId}/processed/stream`,
+    },
+  ];
+
   return (
     <main
       className="min-h-screen bg-[#0e0d0c] px-6 py-8 text-[#efe6d8]"
       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-7xl">
         <Link href="/dashboard" className="text-sm text-[#ff5a1f]">
           Back to dashboard
         </Link>
@@ -52,15 +63,25 @@ export default async function Page({
             </p>
           )}
         </header>
-        <video
-          className="aspect-video w-full bg-black"
-          controls
-          playsInline
-          preload="metadata"
-          src={`/api/uploads/${uploadId}/stream`}
-        >
-          Your browser does not support video playback.
-        </video>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {videos.map((video) => (
+            <section key={video.label}>
+              <h2 className="mb-2 text-xs uppercase tracking-wider text-[#a89f92]">
+                {video.label}
+              </h2>
+              <video
+                className="aspect-video w-full bg-black"
+                controls
+                playsInline
+                preload="metadata"
+                src={video.src}
+              >
+                Your browser does not support video playback.
+              </video>
+            </section>
+          ))}
+        </div>
       </div>
     </main>
   );
