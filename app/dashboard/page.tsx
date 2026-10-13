@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
 import {
   Flame,
@@ -28,6 +29,15 @@ const colors = {
 
 const MAX_SIZE = 100 * 1024 * 1024;
 
+type UploadJobDTO = {
+  _id: string;
+  upload_name: string;
+  job_id: string;
+  frames: number;
+  top_class: string;
+  overall_accuracy: number;
+};
+
 const navItems = [
   { label: "Dashboard", icon: LayoutDashboard, active: true },
   { label: "Feeds", icon: Video },
@@ -41,6 +51,9 @@ export default function Dashboard() {
   const [uploads, setUploads] = useState<UploadDTO[]>([]);
   const [uploadsLoading, setUploadsLoading] = useState(true);
   const [uploadsError, setUploadsError] = useState("");
+  const [jobs, setJobs] = useState<UploadJobDTO[]>([]);
+  const [jobsLoading, setJobsLoading] = useState(true);
+  const [jobsError, setJobsError] = useState("");
   const [uploadsVersion, setUploadsVersion] = useState(0);
 
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -103,6 +116,10 @@ export default function Dashboard() {
       });
       if (!res.ok) throw new Error("Upload failed");
       closeUpload();
+      setUploadsLoading(true);
+      setJobsLoading(true);
+      setUploadsError("");
+      setJobsError("");
       setUploadsVersion((version) => version + 1);
     } catch {
       setUploadError("Upload failed. Please try again.");
@@ -145,10 +162,37 @@ export default function Dashboard() {
           );
           setUploadsError("");
         }
+
+        const jobResponses = await Promise.all(
+          data.map((upload) =>
+            fetch(
+              `${API_URL}/uploads/get-upload-jobs/${encodeURIComponent(upload.upload_name)}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${session.access_token}`,
+                },
+                cache: "no-store",
+              },
+            ),
+          ),
+        );
+        if (jobResponses.some((response) => !response.ok)) {
+          throw new Error("Unable to load processing jobs.");
+        }
+        const jobLists: UploadJobDTO[][] = await Promise.all(
+          jobResponses.map((response) => response.json()),
+        );
+        if (!cancelled) setJobs(jobLists.flat());
       } catch {
-        if (!cancelled) setUploadsError("Unable to load uploads.");
+        if (!cancelled) {
+          setUploadsError("Unable to load uploads.");
+          setJobsError("Unable to load processing jobs.");
+        }
       } finally {
-        if (!cancelled) setUploadsLoading(false);
+        if (!cancelled) {
+          setUploadsLoading(false);
+          setJobsLoading(false);
+        }
       }
     };
 
@@ -157,6 +201,46 @@ export default function Dashboard() {
       cancelled = true;
     };
   }, [uploadsVersion]);
+
+  const fireJobs = jobs.filter(
+    (job) => job.top_class.trim().toLowerCase() === "fire",
+  ).length;
+  const smokeJobs = jobs.filter(
+    (job) => job.top_class.trim().toLowerCase() === "smoke",
+  ).length;
+  const latestJob = [...jobs].sort((left, right) =>
+    right._id.localeCompare(left._id),
+  )[0];
+  const stats = [
+    {
+      value: uploadsLoading ? "Loading" : uploads.length.toLocaleString(),
+      label: "uploaded videos",
+    },
+    {
+      value: jobsLoading
+        ? "Loading"
+        : jobsError
+          ? "Unavailable"
+          : jobs.length.toLocaleString(),
+      label: "processed jobs",
+    },
+    {
+      value: jobsLoading
+        ? "Loading"
+        : jobsError
+          ? "Unavailable"
+          : fireJobs.toLocaleString(),
+      label: "fire classifications",
+    },
+    {
+      value: jobsLoading
+        ? "Loading"
+        : jobsError
+          ? "Unavailable"
+          : smokeJobs.toLocaleString(),
+      label: "smoke classifications",
+    },
+  ];
 
   return (
     <div
@@ -257,11 +341,11 @@ export default function Dashboard() {
               className="hidden sm:flex items-center gap-2 text-xs"
               style={{ color: colors.smoke }}
             >
-              <span
-                className="w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ background: colors.ember }}
-              />
-              4 feeds live
+              {uploadsLoading
+                ? "Loading uploads..."
+                : uploadsError
+                  ? "Uploads unavailable"
+                  : `${uploads.length.toLocaleString()} uploaded videos`}
             </div>
             <button
               onClick={() => setAddCameraOpen(true)}
@@ -277,14 +361,9 @@ export default function Dashboard() {
         <main className="px-6 py-8 space-y-8 max-w-6xl">
           {/* STAT CARDS */}
           <div className="grid sm:grid-cols-4 gap-4">
-            {[
-              ["4", "active feeds"],
-              ["2", "active alerts"],
-              ["140ms", "avg. latency"],
-              ["1,204", "scans today"],
-            ].map(([n, l]) => (
+            {stats.map(({ value, label }) => (
               <div
-                key={l}
+                key={label}
                 className="rounded-lg border border-white/10 p-5"
                 style={{ background: colors.char }}
               >
@@ -295,10 +374,10 @@ export default function Dashboard() {
                     color: colors.ember,
                   }}
                 >
-                  {n}
+                  {value}
                 </div>
                 <div className="text-xs mt-1" style={{ color: colors.smoke }}>
-                  {l}
+                  {label}
                 </div>
               </div>
             ))}
@@ -367,7 +446,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* ACTIVE ALERT BANNER */}
+          {/* LATEST PROCESSING RESULT */}
           <div
             className="rounded-lg border p-5 flex items-center gap-4"
             style={{
@@ -381,18 +460,34 @@ export default function Dashboard() {
                 className="text-sm"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
-                Active alert — ridge_north_cam
+                {jobsLoading
+                  ? "Loading latest processing result..."
+                  : latestJob
+                    ? `${latestJob.upload_name} · ${latestJob.top_class.trim()}`
+                    : "Latest processing result"}
               </div>
               <div className="text-xs mt-0.5" style={{ color: colors.smoke }}>
-                Fire detected at 96.2% confidence, 2 minutes ago.
+                {jobsLoading
+                  ? ""
+                  : jobsError
+                    ? jobsError
+                    : latestJob
+                      ? `Job ${latestJob.job_id} · ${latestJob.frames.toLocaleString()} frames · ${(latestJob.overall_accuracy <= 1 ? latestJob.overall_accuracy * 100 : latestJob.overall_accuracy).toFixed(1)}% accuracy`
+                      : "No processed jobs yet."}
               </div>
             </div>
-            <button
-              className="text-xs px-4 py-2 rounded-md border border-white/15"
-              style={{ color: colors.paper }}
-            >
-              View feed
-            </button>
+            {latestJob &&
+              uploads.find(
+                (upload) => upload.upload_name === latestJob.upload_name,
+              ) && (
+                <Link
+                  href={`/dashboard/uploads/${uploads.find((upload) => upload.upload_name === latestJob.upload_name)?.id}`}
+                  className="text-xs px-4 py-2 rounded-md border border-white/15"
+                  style={{ color: colors.paper }}
+                >
+                  View upload
+                </Link>
+              )}
           </div>
         </main>
       </div>

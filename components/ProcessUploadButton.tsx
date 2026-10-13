@@ -4,6 +4,14 @@ import { Check, LoaderCircle, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+type ProcessJobResult = {
+  upload_name: string;
+  job_id: string;
+  frames: number;
+  top_class: string;
+  overall_accuracy: number;
+};
+
 export default function ProcessUploadButton({
   uploadId,
 }: {
@@ -11,13 +19,13 @@ export default function ProcessUploadButton({
 }) {
   const router = useRouter();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [message, setMessage] = useState("");
-  const [hasError, setHasError] = useState(false);
+  const [jobResult, setJobResult] = useState<ProcessJobResult | null>(null);
+  const [error, setError] = useState("");
 
   const startProcessing = async () => {
     setIsProcessing(true);
-    setMessage("");
-    setHasError(false);
+    setJobResult(null);
+    setError("");
 
     try {
       const response = await fetch(`/api/uploads/${uploadId}/process`, {
@@ -25,11 +33,11 @@ export default function ProcessUploadButton({
       });
       if (!response.ok) throw new Error("Processing request failed.");
 
-      setMessage("Processing complete.");
+      const result: ProcessJobResult = await response.json();
+      setJobResult(result);
       router.refresh();
     } catch {
-      setHasError(true);
-      setMessage("Unable to process this video.");
+      setError("Unable to process this video.");
     } finally {
       setIsProcessing(false);
     }
@@ -45,20 +53,39 @@ export default function ProcessUploadButton({
       >
         {isProcessing ? (
           <LoaderCircle size={16} className="animate-spin" />
-        ) : message && !hasError ? (
+        ) : jobResult ? (
           <Check size={16} />
         ) : (
           <Play size={16} />
         )}
         {isProcessing ? "Processing..." : "Process video"}
       </button>
-      {message && (
-        <p
-          className={`text-xs ${hasError ? "text-red-400" : "text-[#a89f92]"}`}
-          role={hasError ? "alert" : "status"}
-        >
-          {message}
+      {error && (
+        <p className="text-xs text-red-400" role="alert">
+          {error}
         </p>
+      )}
+      {jobResult && (
+        <dl
+          className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#a89f92]"
+          role="status"
+        >
+          <dt>Upload</dt>
+          <dd className="text-[#efe6d8]">{jobResult.upload_name}</dd>
+          <dt>Job ID</dt>
+          <dd className="break-all text-[#efe6d8]">{jobResult.job_id}</dd>
+          <dt>Frames</dt>
+          <dd className="text-[#efe6d8]">{jobResult.frames}</dd>
+          <dt>Top class</dt>
+          <dd className="text-[#efe6d8]">{jobResult.top_class.trim()}</dd>
+          <dt>Accuracy</dt>
+          <dd className="text-[#efe6d8]">
+            {`${(jobResult.overall_accuracy <= 1
+              ? jobResult.overall_accuracy * 100
+              : jobResult.overall_accuracy
+            ).toFixed(1)}%`}
+          </dd>
+        </dl>
       )}
     </div>
   );
