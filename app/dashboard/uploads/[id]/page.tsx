@@ -45,16 +45,21 @@ export default async function Page({
     top_class: string;
     overall_accuracy: number;
   }[] = jobsResponse?.ok ? await jobsResponse.json() : [];
+  const latestJob = jobs[0];
 
   const videos = [
     {
       label: "Original",
       src: `/api/uploads/${uploadId}/stream`,
     },
-    {
-      label: "AI processed",
-      src: `/api/uploads/${uploadId}/processed/stream`,
-    },
+    ...(latestJob
+      ? [
+          {
+            label: "AI processed",
+            src: `/api/uploads/${uploadId}/processed/stream?jobId=${encodeURIComponent(latestJob.job_id)}`,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -109,9 +114,13 @@ export default async function Page({
           {!upload ? (
             <p className="text-sm text-[#a89f92]">Upload not found.</p>
           ) : jobsResponse && !jobsResponse.ok ? (
-            <p className="text-sm text-[#a89f92]">Unable to load upload jobs.</p>
+            <p className="text-sm text-[#a89f92]">
+              Unable to load upload jobs.
+            </p>
           ) : jobs.length === 0 ? (
-            <p className="text-sm text-[#a89f92]">No jobs for this upload yet.</p>
+            <p className="text-sm text-[#a89f92]">
+              No jobs for this upload yet.
+            </p>
           ) : (
             <div className="divide-y divide-white/10 border-y border-white/10">
               {jobs.map((job) => (
