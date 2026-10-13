@@ -23,12 +23,28 @@ export default async function Page({
       cache: "no-store",
     },
   );
+
   const uploads: {
     id: number;
     upload_name: string;
     created_at: string;
   }[] = uploadsResponse.ok ? await uploadsResponse.json() : [];
   const upload = uploads.find((item) => item.id === uploadId);
+  const jobsResponse = upload
+    ? await fetch(
+        `${API_URL}/uploads/get-upload-jobs/${encodeURIComponent(upload.upload_name)}`,
+        {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: "no-store",
+        },
+      )
+    : null;
+  const jobs: {
+    job_id: string;
+    frames: number;
+    top_class: string;
+    overall_accuracy: number;
+  }[] = jobsResponse?.ok ? await jobsResponse.json() : [];
 
   const videos = [
     {
@@ -82,6 +98,53 @@ export default async function Page({
             </section>
           ))}
         </div>
+
+        <section className="mt-8">
+          <h2
+            className="mb-3 text-xs uppercase tracking-wider text-[#a89f92]"
+            style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+          >
+            Upload jobs
+          </h2>
+          {!upload ? (
+            <p className="text-sm text-[#a89f92]">Upload not found.</p>
+          ) : jobsResponse && !jobsResponse.ok ? (
+            <p className="text-sm text-[#a89f92]">Unable to load upload jobs.</p>
+          ) : jobs.length === 0 ? (
+            <p className="text-sm text-[#a89f92]">No jobs for this upload yet.</p>
+          ) : (
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {jobs.map((job) => (
+                <article
+                  key={job.job_id}
+                  className="grid gap-3 py-4 sm:grid-cols-4 sm:items-center"
+                >
+                  <div>
+                    <p className="text-xs text-[#a89f92]">Job ID</p>
+                    <p className="mt-1 break-all text-sm">{job.job_id}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#a89f92]">Frames</p>
+                    <p className="mt-1 text-sm">{job.frames}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#a89f92]">Top class</p>
+                    <p className="mt-1 text-sm">{job.top_class}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-[#a89f92]">Accuracy</p>
+                    <p className="mt-1 text-sm">
+                      {`${(job.overall_accuracy <= 1
+                        ? job.overall_accuracy * 100
+                        : job.overall_accuracy
+                      ).toFixed(1)}%`}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </main>
   );
