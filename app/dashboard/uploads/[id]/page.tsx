@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { API_URL } from "@/app/config/config";
+import ProcessUploadButton from "@/components/ProcessUploadButton";
 import { getSession, verifySession } from "@/lib/session";
 
 export default async function Page({
@@ -71,18 +72,21 @@ export default async function Page({
         <Link href="/dashboard" className="text-sm text-[#ff5a1f]">
           Back to dashboard
         </Link>
-        <header className="mb-6 mt-6">
-          <h1
-            className="text-2xl font-semibold"
-            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-          >
-            {upload?.upload_name ?? `Upload ${uploadId}`}
-          </h1>
-          {upload && (
-            <p className="mt-2 text-xs text-[#a89f92]">
-              Uploaded {new Date(upload.created_at).toLocaleString()}
-            </p>
-          )}
+        <header className="mb-6 mt-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1
+              className="text-2xl font-semibold"
+              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+            >
+              {upload?.upload_name ?? `Upload ${uploadId}`}
+            </h1>
+            {upload && (
+              <p className="mt-2 text-xs text-[#a89f92]">
+                Uploaded {new Date(upload.created_at).toLocaleString()}
+              </p>
+            )}
+          </div>
+          {upload && <ProcessUploadButton uploadId={uploadId} />}
         </header>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
