@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { API_URL } from "@/app/config/config";
 import ProcessUploadButton from "@/components/ProcessUploadButton";
 import { getSession, verifySession } from "@/lib/session";
-import { formatAccuracy, type UploadDTO, type UploadJobDTO } from "@/lib/dashboard-data";
+import { formatAccuracy } from "@/lib/dashboard-data";
+import type { UploadDTO, UploadJobDTO } from "@/lib/alerts";
 
 export default async function Page({
   params,

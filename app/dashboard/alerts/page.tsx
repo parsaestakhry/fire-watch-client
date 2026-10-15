@@ -336,9 +336,11 @@ export default function AlertsPage() {
             No alerts match these filters.
           </p>
         ) : (
-          classFilteredAlerts.map((alert) => (
+          classFilteredAlerts.map((alert, index) => (
             <AlertRow
-              key={alert.id}
+              // Alert ids are deduplicated upstream, but two uploads sharing a
+              // name can still resolve to the same id, so fold in the position.
+              key={`${alert.id}#${index}`}
               alert={alert}
               acknowledged={ack.isAcknowledged(alert.id)}
               onToggle={() => ack.toggle(alert.id)}

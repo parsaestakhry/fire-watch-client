@@ -7,6 +7,7 @@ import { API_URL } from "@/app/config/config";
 import { getSession, verifySession } from "@/lib/session";
 import { UploadCard } from "@/components/UploadCard";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { findUniqueUploadByName } from "@/lib/alerts";
 import { formatAccuracy, useDashboardData } from "@/lib/dashboard-data";
 
 const colors = {
@@ -139,7 +140,7 @@ export default function Dashboard() {
     right._id.localeCompare(left._id),
   )[0];
   const latestUpload = latestJob
-    ? uploads.find((upload) => upload.upload_name === latestJob.upload_name)
+    ? findUniqueUploadByName(uploads, latestJob.upload_name)
     : undefined;
 
   const stats = [

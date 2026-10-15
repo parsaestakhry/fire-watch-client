@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { UploadDTO } from "@/lib/dashboard-data";
+import type { UploadDTO } from "@/lib/alerts";
 
 export type { UploadDTO };
 

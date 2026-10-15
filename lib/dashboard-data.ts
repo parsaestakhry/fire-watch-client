@@ -6,29 +6,16 @@
  * There is no dashboard-specific endpoint on the backend, so this mirrors what
  * the dashboard has always done by hand: list the user's uploads, then fan out
  * one job lookup per upload and flatten the results.
+ *
+ * The DTOs and the alert rules live in lib/alerts.ts.
  */
 
 import { useCallback, useEffect, useState } from "react";
 import { API_URL } from "@/app/config/config";
 import { getSession, verifySession } from "@/lib/session";
+import type { UploadDTO, UploadJobDTO } from "@/lib/alerts";
 
-export interface UploadDTO {
-  id: number;
-  upload_path: string;
-  upload_name: string;
-  user_id: number;
-  created_at: Date;
-}
-
-/** Shape of an `Ember` document returned by /uploads/get-upload-jobs/:name. */
-export interface UploadJobDTO {
-  _id: string;
-  upload_name: string;
-  job_id: string;
-  frames: number;
-  top_class: string;
-  overall_accuracy: number;
-}
+export type { UploadDTO, UploadJobDTO };
 
 export interface DashboardData {
   uploads: UploadDTO[];
@@ -37,7 +24,7 @@ export interface DashboardData {
   error: string;
 }
 
-/** Photos are created on write, so a string only means it has not been parsed yet. */
+/** Timestamps are created on write, so a string only means it is unparsed. */
 type RawUpload = Omit<UploadDTO, "created_at"> & { created_at: string | Date };
 
 /**
@@ -68,12 +55,17 @@ export async function fetchDashboardData(): Promise<{
     created_at: new Date(String(upload.created_at)),
   }));
 
+  // The job endpoint is keyed by upload name, so two uploads sharing a name would
+  // return the exact same job documents twice and duplicate every downstream row.
+  // Query each distinct name once.
+  const jobNames = [...new Set(uploads.map((upload) => upload.upload_name))];
+
   const jobResponses = await Promise.all(
-    uploads.map((upload) =>
-      fetch(
-        `${API_URL}/uploads/get-upload-jobs/${encodeURIComponent(upload.upload_name)}`,
-        { headers, cache: "no-store" },
-      ),
+    jobNames.map((uploadName) =>
+      fetch(`${API_URL}/uploads/get-upload-jobs/${encodeURIComponent(uploadName)}`, {
+        headers,
+        cache: "no-store",
+      }),
     ),
   );
   if (jobResponses.some((response) => !response.ok)) {

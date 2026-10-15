@@ -885,8 +885,19 @@ npm run lint   # eslint`}</Code>
 
               <Code title="lib/alerts.ts — the rule">{`isAlertClass(top_class)  -> top_class.trim().toLowerCase() is "fire" or "smoke"
                           // the backend's own union has a trailing-space typo: 'fire '
-alert.id                 -> \`\${upload_name}::\${job_id}\`   // stable across refetches
+dedupe by                -> upload_name::job_id   // job lookups are name-keyed
+alert.id                 -> \`\${upload_name}::\${job_id}\`   // stable acks
 sort                     -> upload.created_at desc, then job_id desc`}</Code>
+
+              <Callout>
+                Job lookups are keyed by <Path>upload_name</Path>, and the backend does
+                not make names unique. When a name is uploaded or processed more than
+                once the same job document returns for each lookup, so the fan-out
+                queries each distinct name once and the derivation collapses repeated{" "}
+                <Path>upload_name::job_id</Path> pairs. If two uploads genuinely share a
+                name the job cannot be attributed to one of them, so those alerts appear
+                without a video link rather than pointing at a guess.
+              </Callout>
 
               <Callout>
                 Acknowledgement is per browser, not per account: clearing site data or
