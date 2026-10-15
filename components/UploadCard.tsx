@@ -1,12 +1,7 @@
 import Link from "next/link";
+import type { UploadDTO } from "@/lib/dashboard-data";
 
-export interface UploadDTO {
-  id: number;
-  upload_path: string;
-  upload_name: string;
-  user_id: number;
-  created_at: Date;
-}
+export type { UploadDTO };
 
 export function UploadCard({
   upload,

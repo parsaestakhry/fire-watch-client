@@ -21,6 +21,7 @@ const SECTIONS = [
   { id: "pipeline", label: "Upload → process" },
   { id: "proxy", label: "Media proxy" },
   { id: "dashboard", label: "Dashboard data" },
+  { id: "alerts", label: "Alerts" },
   { id: "config", label: "Configuration" },
   { id: "caveats", label: "Known gaps" },
 ];
@@ -468,6 +469,16 @@ export default function DocsPage() {
                     </tr>
                     <tr>
                       <Td>
+                        <Path>/dashboard/alerts</Path>
+                      </Td>
+                      <Td>Client Component</Td>
+                      <Td>
+                        Alerts tab. Every processed job the model classified as fire or
+                        smoke, newest first, with browser-local acknowledgement.
+                      </Td>
+                    </tr>
+                    <tr>
+                      <Td>
                         <Path>/dashboard/uploads/[id]</Path>
                       </Td>
                       <Td>Server Component</Td>
@@ -792,8 +803,8 @@ npm run lint   # eslint`}</Code>
                         <Path>app/dashboard/page.tsx</Path>
                       </Td>
                       <Td>
-                        <Path>MAX_SIZE = 100 * 1024 * 1024</Path> — but the copy and error
-                        text still say 10 MB.
+                        <Path>MAX_SIZE = 100 * 1024 * 1024</Path> — enforced again by the
+                        backend&apos;s multer limits and its own copy of the same constant.
                       </Td>
                     </tr>
                     <tr>
@@ -830,6 +841,63 @@ npm run lint   # eslint`}</Code>
 
             <Divider />
 
+            {/* 8a. ALERTS */}
+            <Section
+              id="alerts"
+              title="Alerts"
+              lead="There is no alerts endpoint, so an alert is derived: a processed job whose top class is fire or smoke."
+            >
+              <p className="text-sm leading-relaxed" style={{ color: colors.smoke }}>
+                The backend stores detections, not alerts. The only detection record is an{" "}
+                <Path>Ember</Path> document — <Path>upload_name</Path>,{" "}
+                <Path>job_id</Path>, <Path>frames</Path>, <Path>top_class</Path>,{" "}
+                <Path>overall_accuracy</Path> — so the alerts tab is a view over data the
+                dashboard already fetches. <Path>lib/alerts.ts</Path> owns that rule in one
+                place: keep the jobs whose <Path>top_class</Path> trims to{" "}
+                <Path>fire</Path> or <Path>smoke</Path>, attach the owning upload, and sort
+                newest first.
+              </p>
+
+              <Steps
+                items={[
+                  [
+                    "01",
+                    "Reuse the same data",
+                    "The tab calls the shared useDashboardData hook, so it loads uploads and jobs exactly as the dashboard does — no extra endpoint is invented on the client.",
+                  ],
+                  [
+                    "02",
+                    "Derive, then present",
+                    "deriveAlerts() filters, normalises and sorts. The view adds filters by state and class, plus counts, but holds no rules of its own.",
+                  ],
+                  [
+                    "03",
+                    "Acknowledge locally",
+                    "The backend has no read/unread field, so acknowledgement lives in localStorage under ember.acknowledged-alerts, keyed by <upload_name>::<job_id>. It syncs across tabs via the storage event.",
+                  ],
+                  [
+                    "04",
+                    "Degrade honestly",
+                    "Job documents carry no timestamp of their own, so an alert is dated by its upload's created_at; the tiebreak is descending job id. Jobs whose upload is gone still appear, with no video link.",
+                  ],
+                ]}
+              />
+
+              <Code title="lib/alerts.ts — the rule">{`isAlertClass(top_class)  -> top_class.trim().toLowerCase() is "fire" or "smoke"
+                          // the backend's own union has a trailing-space typo: 'fire '
+alert.id                 -> \`\${upload_name}::\${job_id}\`   // stable across refetches
+sort                     -> upload.created_at desc, then job_id desc`}</Code>
+
+              <Callout>
+                Acknowledgement is per browser, not per account: clearing site data or
+                using another device shows every alert as new again. Making it durable
+                would need a field on the job document and a write endpoint — neither
+                exists yet.
+              </Callout>
+            </Section>
+
+            <Divider />
+
             {/* 9. CAVEATS */}
             <Section
               id="caveats"
@@ -844,19 +912,28 @@ npm run lint   # eslint`}</Code>
                 </li>
                 <li>
                   • <strong style={{ color: colors.paper }}>Decorative-only controls.</strong>{" "}
-                  &quot;Continue with SSO&quot;, &quot;Forgot?&quot;, the dashboard nav items,
-                  and the &quot;Add camera&quot; modal (its form has no submit handler) have
-                  no behaviour behind them yet.
+                  &quot;Continue with SSO&quot;, &quot;Forgot?&quot;, and the sidebar{" "}
+                  <Path>Feeds</Path> and <Path>Settings</Path> tabs have no behaviour behind
+                  them. The &quot;Add camera&quot; modal opens and validates nothing — its
+                  submit button is disabled, and no stream is ever connected.
                 </li>
                 <li>
                   • <strong style={{ color: colors.paper }}>Size messaging is stale.</strong>{" "}
-                  Validation allows 100 MB while every label says 10 MB.
+                  Validation allows 100 MB on both sides, which is what the labels now say.
                 </li>
                 <li>
                   • <strong style={{ color: colors.paper }}>Dashboard does not guard.</strong>{" "}
-                  There is no middleware or redirect, so <Path>/dashboard</Path> renders its
-                  empty skeleton and an error message for signed-out visitors. Only the
-                  upload detail page redirects.
+                  There is no middleware or redirect, so <Path>/dashboard</Path> and{" "}
+                  <Path>/dashboard/alerts</Path> render their skeleton and a load error for
+                  signed-out visitors. Only the upload detail page redirects.
+                </li>
+                <li>
+                  • <strong style={{ color: colors.paper }}>Alerts are derived, not stored.</strong>{" "}
+                  There is no alerts resource on the backend, so an alert is any job whose{" "}
+                  <Path>top_class</Path> is fire or smoke, and acknowledgement is
+                  browser-local (<Path>localStorage</Path>) rather than per account. Jobs
+                  carry no timestamp, so an alert is dated by its upload&apos;s{" "}
+                  <Path>created_at</Path>.
                 </li>
                 <li>
                   • <strong style={{ color: colors.paper }}>

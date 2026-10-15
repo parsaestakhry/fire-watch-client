@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { API_URL } from "@/app/config/config";
 import ProcessUploadButton from "@/components/ProcessUploadButton";
 import { getSession, verifySession } from "@/lib/session";
+import { formatAccuracy, type UploadDTO, type UploadJobDTO } from "@/lib/dashboard-data";
 
 export default async function Page({
   params,
@@ -25,11 +26,9 @@ export default async function Page({
     },
   );
 
-  const uploads: {
-    id: number;
-    upload_name: string;
-    created_at: string;
-  }[] = uploadsResponse.ok ? await uploadsResponse.json() : [];
+  const uploads: UploadDTO[] = uploadsResponse.ok
+    ? await uploadsResponse.json()
+    : [];
   const upload = uploads.find((item) => item.id === uploadId);
   const jobsResponse = upload
     ? await fetch(
@@ -40,12 +39,9 @@ export default async function Page({
         },
       )
     : null;
-  const jobs: {
-    job_id: string;
-    frames: number;
-    top_class: string;
-    overall_accuracy: number;
-  }[] = jobsResponse?.ok ? await jobsResponse.json() : [];
+  const jobs: UploadJobDTO[] = jobsResponse?.ok
+    ? await jobsResponse.json()
+    : [];
   const latestJob = jobs[0];
 
   const videos = [
@@ -147,10 +143,7 @@ export default async function Page({
                   <div>
                     <p className="text-xs text-[#a89f92]">Accuracy</p>
                     <p className="mt-1 text-sm">
-                      {`${(job.overall_accuracy <= 1
-                        ? job.overall_accuracy * 100
-                        : job.overall_accuracy
-                      ).toFixed(1)}%`}
+                      {formatAccuracy(job.overall_accuracy)}
                     </p>
                   </div>
                 </article>

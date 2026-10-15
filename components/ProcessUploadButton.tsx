@@ -3,14 +3,12 @@
 import { Check, LoaderCircle, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { formatAccuracy, type UploadJobDTO } from "@/lib/dashboard-data";
 
-type ProcessJobResult = {
-  upload_name: string;
-  job_id: string;
-  frames: number;
-  top_class: string;
-  overall_accuracy: number;
-};
+type ProcessJobResult = Pick<
+  UploadJobDTO,
+  "upload_name" | "job_id" | "frames" | "top_class" | "overall_accuracy"
+>;
 
 export default function ProcessUploadButton({
   uploadId,
@@ -80,10 +78,7 @@ export default function ProcessUploadButton({
           <dd className="text-[#efe6d8]">{jobResult.top_class.trim()}</dd>
           <dt>Accuracy</dt>
           <dd className="text-[#efe6d8]">
-            {`${(jobResult.overall_accuracy <= 1
-              ? jobResult.overall_accuracy * 100
-              : jobResult.overall_accuracy
-            ).toFixed(1)}%`}
+            {formatAccuracy(jobResult.overall_accuracy)}
           </dd>
         </dl>
       )}
