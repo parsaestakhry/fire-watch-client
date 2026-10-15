@@ -2,6 +2,7 @@
 
 import { Flame } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 const colors = {
   ash: "#0e0d0c",
   char: "#17140f",
@@ -76,12 +77,13 @@ export default function EmberLanding() {
                 </a>
               </div>
             </div>
-            <button
+            <Link
+              href="/docs"
               className="rounded-md px-6 py-2.5 border border-white/15"
               style={{ color: colors.paper }}
             >
               Read the docs
-            </button>
+            </Link>
           </div>
           <div className="mt-10 flex gap-8 text-sm">
             {[
