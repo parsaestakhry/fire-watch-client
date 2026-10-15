@@ -8,7 +8,8 @@ import { getSession, verifySession } from "@/lib/session";
 import { UploadCard } from "@/components/UploadCard";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { findUniqueUploadByName } from "@/lib/alerts";
-import { formatAccuracy, useDashboardData } from "@/lib/dashboard-data";
+import { formatAccuracy } from "@/lib/format";
+import { useDashboardData } from "@/lib/dashboard-data";
 
 const colors = {
   ash: "#0e0d0c",

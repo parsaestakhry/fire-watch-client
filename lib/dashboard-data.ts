@@ -152,12 +152,3 @@ export function useDashboardData() {
     refresh,
   };
 }
-
-/**
- * Accuracy arrives either as a fraction (0.93) or a percentage (93); the
- * backend has used both, so normalise before formatting.
- */
-export function formatAccuracy(accuracy: number): string {
-  const percent = accuracy <= 1 ? accuracy * 100 : accuracy;
-  return `${percent.toFixed(1)}%`;
-}

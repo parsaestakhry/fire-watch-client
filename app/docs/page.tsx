@@ -396,6 +396,19 @@ export default function DocsPage() {
                         A single exported <Path>API_URL</Path> constant pointing at the backend.
                       </Td>
                     </tr>
+                    <tr>
+                      <Td>Shared rules</Td>
+                      <Td>
+                        <Path>lib/alerts.ts</Path>, <Path>lib/format.ts</Path>
+                      </Td>
+                      <Td>
+                        Pure helpers with no directive, so both Server and Client
+                        Components may call them. Anything marked{" "}
+                        <Path>&quot;use client&quot;</Path> — the hooks in{" "}
+                        <Path>lib/dashboard-data.ts</Path> — cannot be called from the
+                        server, which is why the two are kept apart.
+                      </Td>
+                    </tr>
                   </tbody>
                 </table>
               </div>

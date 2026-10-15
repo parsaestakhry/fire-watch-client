@@ -3,7 +3,7 @@
 import { Check, LoaderCircle, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatAccuracy } from "@/lib/dashboard-data";
+import { formatAccuracy } from "@/lib/format";
 import type { UploadJobDTO } from "@/lib/alerts";
 
 type ProcessJobResult = Pick<

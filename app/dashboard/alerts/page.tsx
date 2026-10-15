@@ -13,7 +13,8 @@ import { useMemo, useState } from "react";
 import { BellOff, CheckCheck, Cloudy, Flame, LoaderCircle } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { deriveAlerts, type Alert, type AlertClass } from "@/lib/alerts";
-import { formatAccuracy, useDashboardData } from "@/lib/dashboard-data";
+import { useDashboardData } from "@/lib/dashboard-data";
+import { formatAccuracy } from "@/lib/format";
 import { useAcknowledgedAlerts } from "@/lib/use-acknowledged-alerts";
 
 const colors = {
