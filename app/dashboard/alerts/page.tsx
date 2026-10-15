@@ -9,7 +9,7 @@
  */
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BellOff, CheckCheck, Cloudy, Flame, LoaderCircle } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { deriveAlerts, type Alert, type AlertClass } from "@/lib/alerts";
@@ -39,6 +39,39 @@ const CLASS_FILTERS: { id: ClassFilter; label: string }[] = [
   { id: "fire", label: "Fire" },
   { id: "smoke", label: "Smoke" },
 ];
+
+/**
+ * Local to this page, matching the inline `<style>` the dashboard uses for its
+ * modals. Press feedback is instant (no state), while acknowledgement is
+ * confirmed by a one-shot animation on the row that changed.
+ */
+function AnimationStyles() {
+  return (
+    <style>{`
+      @keyframes pressScale { from { transform: scale(1); } to { transform: scale(0.94); } }
+      .press-scale:active { animation: pressScale 0.1s ease-out forwards; }
+
+      @keyframes pressRing {
+        0%   { box-shadow: 0 0 0 0 rgba(255,90,31,0.5); transform: scale(0.94); }
+        70%  { box-shadow: 0 0 0 7px rgba(255,90,31,0); }
+        100% { box-shadow: 0 0 0 0 rgba(255,90,31,0); transform: scale(1); }
+      }
+      .press-ring { animation: pressRing 0.45s ease-out both; }
+
+      @keyframes rowAck {
+        0%   { background-color: rgba(255,90,31,0.22); }
+        100% { background-color: transparent; }
+      }
+      .row-ack { animation: rowAck 0.7s ease-out forwards; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .press-scale:active,
+        .press-ring,
+        .row-ack { animation: none; }
+      }
+    `}</style>
+  );
+}
 
 function FilterButton({
   active,
@@ -88,10 +121,12 @@ function StatCard({ value, label }: { value: string; label: string }) {
 function AlertRow({
   alert,
   acknowledged,
+  justToggled,
   onToggle,
 }: {
   alert: Alert;
   acknowledged: boolean;
+  justToggled: boolean;
   onToggle: () => void;
 }) {
   const isFire = alert.alertClass === "fire";
@@ -100,7 +135,9 @@ function AlertRow({
 
   return (
     <article
-      className="grid gap-4 border-b border-white/5 px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center"
+      className={`grid gap-4 border-b border-white/5 px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center ${
+        justToggled ? "row-ack" : ""
+      }`}
       style={{ background: acknowledged ? "transparent" : "rgba(255,90,31,0.05)" }}
     >
       <div
@@ -152,7 +189,7 @@ function AlertRow({
         {alert.uploadId !== null && (
           <Link
             href={`/dashboard/uploads/${alert.uploadId}`}
-            className="rounded-md border border-white/15 px-3 py-1.5 text-xs"
+            className="press-scale rounded-md border border-white/15 px-3 py-1.5 text-xs transition-colors hover:border-[#ff5a1f] hover:text-[#ff5a1f]"
             style={{ color: colors.paper }}
           >
             View video
@@ -161,7 +198,9 @@ function AlertRow({
         <button
           type="button"
           onClick={onToggle}
-          className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors"
+          className={`press-scale inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs transition-colors ${
+            justToggled ? "press-ring" : ""
+          }`}
           style={{
             borderColor: acknowledged ? "rgba(255,255,255,0.15)" : colors.ember,
             color: acknowledged ? colors.smoke : colors.ember,
@@ -181,6 +220,42 @@ export default function AlertsPage() {
 
   const [stateFilter, setStateFilter] = useState<StateFilter>("new");
   const [classFilter, setClassFilter] = useState<ClassFilter>("all");
+  /**
+   * Which row is playing its confirmation, and what it became. The flash only
+   * makes sense when acknowledging: un-acknowledging returns the row to its
+   * highlighted "new" background, so fading to transparent would be wrong.
+   */
+  const [toggleFeedback, setToggleFeedback] = useState<{
+    alertId: string;
+    acknowledged: boolean;
+  } | null>(null);
+  const toggleTimer = useRef<number | null>(null);
+  /** Mirrors the latest `ack` so the toggle handler needs no re-creation. */
+  const ackRef = useRef(ack);
+
+  useEffect(() => {
+    ackRef.current = ack;
+  }, [ack]);
+
+  useEffect(
+    () => () => {
+      if (toggleTimer.current !== null) window.clearTimeout(toggleTimer.current);
+    },
+    [],
+  );
+
+  const handleToggle = useCallback(
+    (alertId: string) => {
+      // `ack` is a fresh object each render; depend on the stable callbacks only.
+      const acknowledged = !ackRef.current.isAcknowledged(alertId);
+      ackRef.current.toggle(alertId);
+
+      setToggleFeedback({ alertId, acknowledged });
+      if (toggleTimer.current !== null) window.clearTimeout(toggleTimer.current);
+      toggleTimer.current = window.setTimeout(() => setToggleFeedback(null), 700);
+    },
+    [],
+  );
 
   const alerts = useMemo(() => deriveAlerts({ uploads, jobs }), [uploads, jobs]);
 
@@ -238,7 +313,7 @@ export default function AlertsPage() {
           type="button"
           onClick={() => ack.acknowledgeAll(classFilteredAlerts.map((a) => a.id))}
           disabled={isLoading || visibleNewCount === 0}
-          className="inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40"
+          className="press-scale inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40"
           style={{ background: colors.ember, color: "#0e0d0c" }}
         >
           <CheckCheck size={15} />
@@ -246,6 +321,8 @@ export default function AlertsPage() {
         </button>
       }
     >
+      <AnimationStyles />
+
       {/* SUMMARY */}
       <div className="grid sm:grid-cols-4 gap-4">
         <StatCard
@@ -344,7 +421,11 @@ export default function AlertsPage() {
               key={`${alert.id}#${index}`}
               alert={alert}
               acknowledged={ack.isAcknowledged(alert.id)}
-              onToggle={() => ack.toggle(alert.id)}
+              justToggled={
+                toggleFeedback?.acknowledged === true &&
+                toggleFeedback.alertId === alert.id
+              }
+              onToggle={() => handleToggle(alert.id)}
             />
           ))
         )}
