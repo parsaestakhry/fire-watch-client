@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import {
   Bell,
   LayoutDashboard,
-  LogOut,
   Menu,
   Settings,
   Video,
@@ -21,6 +20,7 @@ import {
   Flame,
 } from "lucide-react";
 import { colors } from "@/lib/theme";
+import { LogoutButton } from "@/components/LogoutButton";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -114,14 +114,10 @@ export function DashboardShell({
         </nav>
 
         <div className="px-3 py-4 border-t border-line">
-          <Link
-            href="/login"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm"
+          <LogoutButton
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors hover:text-paper"
             style={{ color: colors.smoke }}
-          >
-            <LogOut size={16} />
-            Log out
-          </Link>
+          />
         </div>
       </aside>
 

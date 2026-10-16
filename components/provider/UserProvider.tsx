@@ -15,7 +15,7 @@ export type UserPayloadType = {
 
 export type UserContextType = {
   user: UserPayloadType | null;
-  setUser: (payload: UserPayloadType) => void;
+  setUser: (payload: UserPayloadType | null) => void;
 };
 
 const UserContext = createContext<UserContextType | undefined>(undefined);

@@ -561,6 +561,11 @@ export default function DocsPage() {
                     "Server-only guards",
                     "getSession() is the cheap check — it just reports whether a cookie exists and exposes the raw token for outbound calls. Server code that needs the token (route handlers, the detail page) uses it; client components call the server actions instead.",
                   ],
+                  [
+                    "05",
+                    "Log out clears everything",
+                    "The navbar and the dashboard sidebar both use the LogoutButton component. It calls the clearAuthCookies server action to delete both httpOnly cookies, resets the client AuthProvider and UserProvider state, and routes back to /login — so the session ends immediately instead of waiting for the cookies to expire.",
+                  ],
                 ]}
               />
 
@@ -592,7 +597,7 @@ verifySession() -> UserPayloadType | null                      // asks API /user
                   [
                     "01",
                     "Pick a clip",
-                    "The dashboard upload modal takes a name plus a video file. Validation is client-side: the type must start with video/ and the size must stay under MAX_SIZE, currently 100 MB.",
+                    "The dashboard upload modal takes a name plus a video file. Validation is client-side: the type must start with video/ and the size must stay at or under MAX_SIZE, currently 10 MB.",
                   ],
                   [
                     "02",
@@ -808,8 +813,9 @@ npm run lint   # eslint`}</Code>
                         <Path>app/dashboard/page.tsx</Path>
                       </Td>
                       <Td>
-                        <Path>MAX_SIZE = 100 * 1024 * 1024</Path> — enforced again by the
-                        backend&apos;s multer limits and its own copy of the same constant.
+                        <Path>MAX_SIZE = 10 * 1024 * 1024</Path> — a 10 MB cap, enforced again
+                        by the backend&apos;s multer limits and its own copy of the same
+                        constant.
                       </Td>
                     </tr>
                     <tr>
@@ -922,20 +928,11 @@ sort                     -> upload.created_at desc, then job_id desc`}</Code>
             >
               <ul className="space-y-3 text-sm leading-relaxed" style={{ color: colors.smoke }}>
                 <li>
-                  • <strong style={{ color: colors.paper }}>No logout.</strong> The sidebar
-                  &quot;Log out&quot; entry is a plain link to <Path>/login</Path> and never
-                  clears the cookies; they expire on their own after 7 days.
-                </li>
-                <li>
                   • <strong style={{ color: colors.paper }}>Decorative-only controls.</strong>{" "}
                   &quot;Continue with SSO&quot;, &quot;Forgot?&quot;, and the sidebar{" "}
                   <Path>Feeds</Path> and <Path>Settings</Path> tabs have no behaviour behind
                   them. The &quot;Add camera&quot; modal opens and validates nothing — its
                   submit button is disabled, and no stream is ever connected.
-                </li>
-                <li>
-                  • <strong style={{ color: colors.paper }}>Size messaging is stale.</strong>{" "}
-                  Validation allows 100 MB on both sides, which is what the labels now say.
                 </li>
                 <li>
                   • <strong style={{ color: colors.paper }}>Dashboard does not guard.</strong>{" "}

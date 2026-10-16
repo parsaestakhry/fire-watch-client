@@ -5,6 +5,7 @@ import Navbar from "@/components/NavBar";
 import { verifySession } from "@/lib/session";
 import { AuthProvider } from "@/components/provider/AuthProvider";
 import { UserProvider } from "@/components/provider/UserProvider";
+import { ToastProvider } from "@/components/provider/ToastProvider";
 import { ThemeProvider } from "@/components/provider/ThemeProvider";
 import { themeInitScript } from "@/lib/theme";
 
@@ -41,7 +42,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider>
           <AuthProvider initialAuthState={initialAuthState}>
             <UserProvider initialUser={user}>
-              <Navbar /> {children}
+              <ToastProvider>
+                <Navbar /> {children}
+              </ToastProvider>
             </UserProvider>
           </AuthProvider>
         </ThemeProvider>

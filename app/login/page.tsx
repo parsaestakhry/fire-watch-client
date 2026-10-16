@@ -1,10 +1,14 @@
 "use client";
 
 import { useState, ChangeEvent, FormEvent } from "react";
-import { Flame, CheckCircle2, XCircle, X } from "lucide-react";
+import { Flame } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { API_URL } from "../config/config";
 import { setAuthCookies } from "../actions";
-import { redirect } from "next/navigation";
+import { verifySession } from "@/lib/session";
+import { useAuth } from "@/components/provider/AuthProvider";
+import { useUser } from "@/components/provider/UserProvider";
+import { useToast } from "@/components/provider/ToastProvider";
 
 import { colors } from "@/lib/theme";
 
@@ -15,66 +19,15 @@ interface SignInDTO {
 
 type Status = "idle" | "loading" | "error" | "success";
 
-interface Toast {
-  id: number;
-  type: "success" | "error";
-  message: string;
-}
-
-function ToastStack({
-  toasts,
-  onDismiss,
-}: {
-  toasts: Toast[];
-  onDismiss: (id: number) => void;
-}) {
-  return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 w-80 max-w-[90vw]">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className="flex items-start gap-2 rounded-md border border-line px-3 py-2.5 shadow-lg"
-          style={{ background: colors.char, color: colors.paper }}
-        >
-          {t.type === "success" ? (
-            <CheckCircle2
-              size={18}
-              color={colors.ember}
-              className="shrink-0 mt-0.5"
-            />
-          ) : (
-            <XCircle
-              size={18}
-              color={colors.emberDeep}
-              className="shrink-0 mt-0.5"
-            />
-          )}
-          <p className="text-sm flex-1">{t.message}</p>
-          <button onClick={() => onDismiss(t.id)} className="shrink-0">
-            <X size={14} color={colors.smoke} />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Login() {
+  const router = useRouter();
+  const { setIsAuthenticated } = useAuth();
+  const { setUser } = useUser();
+  const { toast } = useToast();
+
   const [form, setForm] = useState<SignInDTO>({ email: "", password: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string>("");
-  const [toasts, setToasts] = useState<Toast[]>([]);
-
-  const pushToast = (type: Toast["type"], message: string) => {
-    const id = Date.now();
-    setToasts((t) => [...t, { id, type, message }]);
-    setTimeout(() => {
-      setToasts((t) => t.filter((x) => x.id !== id));
-    }, 4000);
-  };
-
-  const dismissToast = (id: number) =>
-    setToasts((t) => t.filter((x) => x.id !== id));
 
   const onChange = (e: ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -99,21 +52,27 @@ export default function Login() {
       const accessToken = data.access_token ?? data.accessToken;
       const refreshToken = data.refresh_token ?? data.refreshToken;
 
-      if (accessToken && refreshToken) {
-        await setAuthCookies(accessToken, refreshToken);
+      if (!accessToken || !refreshToken) {
+        throw new Error("Login succeeded but no session tokens were returned.");
       }
 
-      setStatus("success");
-      pushToast("success", "Logged in successfully.");
+      await setAuthCookies(accessToken, refreshToken);
 
-      setTimeout(() => {
-        redirect("/");
-      }, 1000);
+      // Pull the freshly-verified user so the navbar and dashboard reflect the
+      // new session immediately, without a manual refresh.
+      const sessionUser = await verifySession();
+      setIsAuthenticated(true);
+      if (sessionUser) setUser(sessionUser);
+
+      setStatus("success");
+      toast("success", "Logged in successfully.");
+      router.push("/dashboard");
+      router.refresh();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
       setStatus("error");
       setError(message);
-      pushToast("error", message);
+      toast("error", message);
     }
   };
 
@@ -126,8 +85,6 @@ export default function Login() {
         fontFamily: "'IBM Plex Mono', monospace",
       }}
     >
-      <ToastStack toasts={toasts} onDismiss={dismissToast} />
-
       <div className="w-full max-w-sm ">
         <div className="flex items-center justify-center gap-2 mb-8">
           <Flame size={22} color={colors.ember} fill={colors.ember} />

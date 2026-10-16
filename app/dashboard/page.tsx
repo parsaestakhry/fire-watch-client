@@ -12,8 +12,8 @@ import { formatAccuracy } from "@/lib/format";
 import { useDashboardData } from "@/lib/dashboard-data";
 import { colors } from "@/lib/theme";
 
-const MAX_SIZE = 100 * 1024 * 1024;
-const MAX_SIZE_LABEL = "100 MB";
+const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_SIZE_LABEL = "10 MB";
 
 const inputClass =
   "w-full rounded-md bg-transparent border border-line-strong px-3 py-2.5 text-sm outline-none focus:border-ember transition-colors";

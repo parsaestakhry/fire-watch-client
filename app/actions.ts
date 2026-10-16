@@ -24,3 +24,10 @@ export async function setAuthCookies(
     maxAge: 60 * 60 * 24 * 30, // 30 days (adjust based on your token expiration)
   });
 }
+
+export async function clearAuthCookies() {
+  const cookieStore = await cookies();
+
+  cookieStore.delete("access_token");
+  cookieStore.delete("refresh_token");
+}

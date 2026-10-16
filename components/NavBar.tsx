@@ -2,9 +2,11 @@
 import { useState } from "react";
 import { Flame, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { colors } from "@/lib/theme";
 import { useAuth } from "./provider/AuthProvider";
 import { useTheme } from "./provider/ThemeProvider";
+import { LogoutButton } from "./LogoutButton";
 import {
   UserContextType,
   UserPayloadType,
@@ -21,8 +23,11 @@ function UserChip({
   compact?: boolean;
 }) {
   return (
-    <div
-      className="flex items-center gap-3 rounded-full border border-line py-1.5 pl-1.5 pr-4 min-w-0"
+    <Link
+      href="/dashboard"
+      title="Go to dashboard"
+      aria-label="Go to dashboard"
+      className="flex items-center gap-3 rounded-full border border-line py-1.5 pl-1.5 pr-4 min-w-0 transition-colors hover:border-line-strong"
       style={{ background: "var(--fw-surface-soft)" }}
     >
       <div
@@ -49,7 +54,7 @@ function UserChip({
           {user.email}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -114,6 +119,8 @@ function ThemeToggle({ mobile = false }: { mobile?: boolean }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   const auth = useAuth() as { isAuthenticated?: boolean } | undefined;
   const isAuthenticated = auth?.isAuthenticated ?? false;
@@ -156,22 +163,30 @@ export default function Navbar() {
           className="hidden sm:flex items-center gap-8 text-sm"
           style={{ color: colors.smoke }}
         >
-          {links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className="hover:text-paper transition-colors"
-            >
-              {l.label}
-            </a>
-          ))}
+          {isHome &&
+            links.map((l) => (
+              <a
+                key={l.label}
+                href={l.href}
+                className="hover:text-paper transition-colors"
+              >
+                {l.label}
+              </a>
+            ))}
         </nav>
 
         {/* Desktop Auth / User Info */}
         <div className="hidden sm:flex items-center gap-3">
           <ThemeToggle />
           {isAuthenticated && user ? (
-            <UserChip user={user} initials={initials} />
+            <>
+              <UserChip user={user} initials={initials} />
+              <LogoutButton
+                showLabel={false}
+                className="h-9 w-9 shrink-0 flex items-center justify-center rounded-full border border-line transition-colors hover:border-line-strong"
+                style={{ color: colors.paper }}
+              />
+            </>
           ) : (
             <AuthLinks />
           )}
@@ -223,23 +238,30 @@ export default function Navbar() {
               className="flex flex-col gap-3 text-sm"
               style={{ color: colors.smoke }}
             >
-              {links.map((l) => (
-                <a
-                  key={l.label}
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="hover:text-paper"
-                >
-                  {l.label}
-                </a>
-              ))}
+              {isHome &&
+                links.map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="hover:text-paper"
+                  >
+                    {l.label}
+                  </a>
+                ))}
             </nav>
 
             {/* Mobile Auth / User Info */}
             <div className="flex flex-col gap-2 pt-2">
               <ThemeToggle mobile />
               {isAuthenticated && user ? (
-                <UserChip user={user} initials={initials} compact />
+                <>
+                  <UserChip user={user} initials={initials} compact />
+                  <LogoutButton
+                    className="flex items-center justify-center gap-2 py-2 text-sm border border-line-strong rounded-md"
+                    style={{ color: colors.paper }}
+                  />
+                </>
               ) : (
                 <AuthLinks mobile />
               )}
