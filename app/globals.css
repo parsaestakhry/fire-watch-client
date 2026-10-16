@@ -11,22 +11,22 @@
 :root {
   color-scheme: dark;
 
-  --fw-page: #0e0d0c;
-  --fw-surface: #17140f;
-  --fw-smoke: #a89f92;
-  --fw-paper: #efe6d8;
+  --fw-page: #060605;
+  --fw-surface: #100f0d;
+  --fw-smoke: #9c9386;
+  --fw-paper: #f2ebde;
   --fw-ember: #ff5a1f;
   --fw-ember-deep: #c73e0a;
-  --fw-ink: #0e0d0c;
+  --fw-ink: #060605;
 
   --fw-line-subtle: rgba(255, 255, 255, 0.05);
   --fw-line: rgba(255, 255, 255, 0.1);
   --fw-line-strong: rgba(255, 255, 255, 0.15);
   --fw-line-gradient: rgba(239, 230, 216, 0.25);
-  --fw-surface-soft: rgba(255, 255, 255, 0.05);
-  --fw-surface-strong: rgba(255, 255, 255, 0.12);
-  --fw-text-soft: rgba(239, 230, 216, 0.85);
-  --fw-blur-bg: rgba(14, 13, 12, 0.88);
+  --fw-surface-soft: rgba(255, 255, 255, 0.04);
+  --fw-surface-strong: rgba(255, 255, 255, 0.1);
+  --fw-text-soft: rgba(242, 235, 222, 0.85);
+  --fw-blur-bg: rgba(6, 6, 5, 0.9);
 }
 
 [data-theme="light"] {
