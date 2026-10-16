@@ -6,14 +6,7 @@ import { API_URL } from "../config/config";
 import { setAuthCookies } from "../actions";
 import { redirect } from "next/navigation";
 
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-  emberDeep: "#c73e0a",
-};
+import { colors } from "@/lib/theme";
 
 interface SignInDTO {
   email: string;
@@ -40,7 +33,7 @@ function ToastStack({
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="flex items-start gap-2 rounded-md border border-white/10 px-3 py-2.5 shadow-lg"
+          className="flex items-start gap-2 rounded-md border border-line px-3 py-2.5 shadow-lg"
           style={{ background: colors.char, color: colors.paper }}
         >
           {t.type === "success" ? (
@@ -147,7 +140,7 @@ export default function Login() {
         </div>
 
         <div
-          className="rounded-lg border border-white/10 p-8"
+          className="rounded-lg border border-line p-8"
           style={{ background: colors.char }}
         >
           <h1
@@ -175,7 +168,7 @@ export default function Login() {
                 onChange={onChange}
                 placeholder="you@company.com"
                 required
-                className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                className="w-full rounded-md bg-transparent border border-line-strong px-3 py-2.5 text-sm outline-none focus:border-ember transition-colors"
                 style={{ color: colors.paper }}
               />
             </div>
@@ -199,7 +192,7 @@ export default function Login() {
                 onChange={onChange}
                 placeholder="••••••••"
                 required
-                className="w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors"
+                className="w-full rounded-md bg-transparent border border-line-strong px-3 py-2.5 text-sm outline-none focus:border-ember transition-colors"
                 style={{ color: colors.paper }}
               />
             </div>
@@ -214,22 +207,22 @@ export default function Login() {
               type="submit"
               disabled={status === "loading"}
               className="w-full rounded-md py-2.5 text-sm font-medium mt-2 disabled:opacity-60"
-              style={{ background: colors.ember, color: colors.ash }}
+              style={{ background: colors.ember, color: colors.ink }}
             >
               {status === "loading" ? "Logging in..." : "Log in"}
             </button>
           </form>
 
           <div className="flex items-center gap-3 my-6">
-            <div className="h-px flex-1 bg-white/10" />
+            <div className="h-px flex-1 bg-line" />
             <span className="text-xs" style={{ color: colors.smoke }}>
               or
             </span>
-            <div className="h-px flex-1 bg-white/10" />
+            <div className="h-px flex-1 bg-line" />
           </div>
 
           <button
-            className="w-full rounded-md py-2.5 text-sm border border-white/15"
+            className="w-full rounded-md py-2.5 text-sm border border-line-strong"
             style={{ color: colors.paper }}
           >
             Continue with SSO

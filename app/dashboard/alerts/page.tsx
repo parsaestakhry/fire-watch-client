@@ -16,14 +16,7 @@ import { deriveAlerts, type Alert, type AlertClass } from "@/lib/alerts";
 import { useDashboardData } from "@/lib/dashboard-data";
 import { formatAccuracy } from "@/lib/format";
 import { useAcknowledgedAlerts } from "@/lib/use-acknowledged-alerts";
-
-const colors = {
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-  emberDeep: "#c73e0a",
-};
+import { colors } from "@/lib/theme";
 
 type StateFilter = "new" | "acknowledged" | "all";
 type ClassFilter = "all" | AlertClass;
@@ -89,7 +82,7 @@ function FilterButton({
       aria-pressed={active}
       className="rounded-md border px-3 py-1.5 text-xs transition-colors"
       style={{
-        borderColor: active ? colors.ember : "rgba(255,255,255,0.15)",
+        borderColor: active ? colors.ember : "var(--fw-line-strong)",
         background: active ? "rgba(255,90,31,0.12)" : "transparent",
         color: active ? colors.ember : colors.smoke,
       }}
@@ -102,7 +95,7 @@ function FilterButton({
 function StatCard({ value, label }: { value: string; label: string }) {
   return (
     <div
-      className="rounded-lg border border-white/10 p-5"
+      className="rounded-lg border border-line p-5"
       style={{ background: colors.char }}
     >
       <div
@@ -135,14 +128,14 @@ function AlertRow({
 
   return (
     <article
-      className={`grid gap-4 border-b border-white/5 px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center ${
+      className={`grid gap-4 border-b border-line-subtle px-5 py-4 sm:grid-cols-[auto_1fr_auto] sm:items-center ${
         justToggled ? "row-ack" : ""
       }`}
       style={{ background: acknowledged ? "transparent" : "rgba(255,90,31,0.05)" }}
     >
       <div
         className="flex h-9 w-9 items-center justify-center rounded-full"
-        style={{ background: `${accent}22` }}
+        style={{ background: `color-mix(in srgb, ${accent} 13%, transparent)` }}
       >
         <Icon size={17} color={accent} />
       </div>
@@ -151,7 +144,7 @@ function AlertRow({
         <div className="flex flex-wrap items-center gap-2">
           <span
             className="text-xs px-2 py-0.5 rounded uppercase tracking-wide"
-            style={{ background: `${accent}22`, color: accent }}
+            style={{ background: `color-mix(in srgb, ${accent} 13%, transparent)`, color: accent }}
           >
             {alert.alertClass}
           </span>
@@ -189,7 +182,7 @@ function AlertRow({
         {alert.uploadId !== null && (
           <Link
             href={`/dashboard/uploads/${alert.uploadId}`}
-            className="press-scale rounded-md border border-white/15 px-3 py-1.5 text-xs transition-colors hover:border-[#ff5a1f] hover:text-[#ff5a1f]"
+            className="press-scale rounded-md border border-line-strong px-3 py-1.5 text-xs transition-colors hover:border-ember hover:text-ember"
             style={{ color: colors.paper }}
           >
             View video
@@ -202,7 +195,7 @@ function AlertRow({
             justToggled ? "press-ring" : ""
           }`}
           style={{
-            borderColor: acknowledged ? "rgba(255,255,255,0.15)" : colors.ember,
+            borderColor: acknowledged ? "var(--fw-line-strong)" : colors.ember,
             color: acknowledged ? colors.smoke : colors.ember,
           }}
         >
@@ -314,7 +307,7 @@ export default function AlertsPage() {
           onClick={() => ack.acknowledgeAll(classFilteredAlerts.map((a) => a.id))}
           disabled={isLoading || visibleNewCount === 0}
           className="press-scale inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium disabled:opacity-40"
-          style={{ background: colors.ember, color: "#0e0d0c" }}
+          style={{ background: colors.ember, color: colors.ink }}
         >
           <CheckCheck size={15} />
           Acknowledge {visibleNewCount > 0 ? visibleNewCount : ""}
@@ -374,10 +367,10 @@ export default function AlertsPage() {
 
       {/* LIST */}
       <div
-        className="rounded-lg border border-white/10 overflow-hidden"
+        className="rounded-lg border border-line overflow-hidden"
         style={{ background: colors.char }}
       >
-        <div className="px-5 py-3 text-sm border-b border-white/10">
+        <div className="px-5 py-3 text-sm border-b border-line">
           Detection alerts
         </div>
 
@@ -404,7 +397,7 @@ export default function AlertsPage() {
             <Link
               href="/dashboard"
               className="mt-4 inline-block rounded-md px-4 py-2 text-xs font-medium"
-              style={{ background: colors.ember, color: "#0e0d0c" }}
+              style={{ background: colors.ember, color: colors.ink }}
             >
               Upload and process a video
             </Link>

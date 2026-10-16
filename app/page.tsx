@@ -3,14 +3,7 @@
 import { Flame } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-  emberDeep: "#c73e0a",
-};
+import { colors } from "@/lib/theme";
 
 function Divider() {
   return (
@@ -18,7 +11,7 @@ function Divider() {
       className="h-px max-w-6xl mx-auto"
       style={{
         background:
-          "linear-gradient(90deg,transparent,rgba(239,230,216,0.25),transparent)",
+          "linear-gradient(90deg,transparent,var(--fw-line-gradient),transparent)",
       }}
     />
   );
@@ -40,7 +33,7 @@ export default function EmberLanding() {
       <section className="max-w-6xl mx-auto px-6 pt-10 pb-20 grid lg:grid-cols-2 gap-12 items-center">
         <div>
           <div
-            className="inline-flex items-center gap-2 text-xs mb-6 rounded-full px-3 py-1 border border-white/10"
+            className="inline-flex items-center gap-2 text-xs mb-6 rounded-full px-3 py-1 border border-line"
             style={{ color: colors.smoke }}
           >
             <span
@@ -71,7 +64,7 @@ export default function EmberLanding() {
                 <a
                   href="/dashboard"
                   className="rounded-md px-6 py-2.5 font-medium"
-                  style={{ background: colors.ember, color: colors.ash }}
+                  style={{ background: colors.ember, color: colors.ink }}
                 >
                   Run a detection
                 </a>
@@ -79,7 +72,7 @@ export default function EmberLanding() {
             </div>
             <Link
               href="/docs"
-              className="rounded-md px-6 py-2.5 border border-white/15"
+              className="rounded-md px-6 py-2.5 border border-line-strong"
               style={{ color: colors.paper }}
             >
               Read the docs
@@ -109,11 +102,11 @@ export default function EmberLanding() {
 
         {/* LIVE DETECTION CARD */}
         <div
-          className="rounded-lg border border-white/10 overflow-hidden"
+          className="rounded-lg border border-line overflow-hidden"
           style={{ background: colors.char }}
         >
           <div
-            className="flex items-center justify-between px-4 py-2 border-b border-white/10 text-xs"
+            className="flex items-center justify-between px-4 py-2 border-b border-line text-xs"
             style={{ color: colors.smoke }}
           >
             <span>feed_07 — ridge_north_cam.mp4</span>
@@ -139,7 +132,7 @@ export default function EmberLanding() {
               <span className="text-sm">Verdict</span>
               <span
                 className="text-xs px-3 py-1 rounded"
-                style={{ background: colors.emberDeep, color: colors.paper }}
+                style={{ background: colors.emberDeep, color: "#fff" }}
               >
                 ALERT — FIRE DETECTED
               </span>
@@ -220,7 +213,7 @@ export default function EmberLanding() {
           ].map(([n, t, d]) => (
             <div
               key={n}
-              className="rounded-lg border border-white/10 p-6"
+              className="rounded-lg border border-line p-6"
               style={{ background: colors.char }}
             >
               <div className="text-xs mb-4" style={{ color: colors.smoke }}>
@@ -261,12 +254,12 @@ export default function EmberLanding() {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* clear */}
           <div
-            className="rounded-lg border border-white/10 overflow-hidden"
+            className="rounded-lg border border-line overflow-hidden"
             style={{ background: colors.char }}
           >
             <div
               className="aspect-video relative flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#1a2a1f,#0e0d0c)" }}
+              style={{ background: "linear-gradient(135deg,#1a2a1f,var(--fw-page))" }}
             >
               <Image
                 src={"/images/normal-forest.jpg"}
@@ -285,7 +278,7 @@ export default function EmberLanding() {
                   No fire detected
                 </span>
                 <span
-                  className="text-xs px-2 py-1 rounded border border-white/20"
+                  className="text-xs px-2 py-1 rounded border border-line-strong"
                   style={{ color: colors.smoke }}
                 >
                   CLEAR
@@ -319,7 +312,7 @@ export default function EmberLanding() {
                 </span>
                 <span
                   className="text-xs px-2 py-1 rounded"
-                  style={{ background: colors.ember, color: colors.ash }}
+                  style={{ background: colors.ember, color: colors.ink }}
                 >
                   ALERT
                 </span>
@@ -334,18 +327,18 @@ export default function EmberLanding() {
 
         {/* json response */}
         <div
-          className="mt-8 rounded-lg border border-white/10 overflow-hidden"
+          className="mt-8 rounded-lg border border-line overflow-hidden"
           style={{ background: colors.char }}
         >
           <div
-            className="px-4 py-2 border-b border-white/10 text-xs"
+            className="px-4 py-2 border-b border-line text-xs"
             style={{ color: colors.smoke }}
           >
             response.json
           </div>
           <pre
             className="p-5 text-xs leading-relaxed overflow-x-auto"
-            style={{ color: "rgba(239,230,216,0.8)" }}
+            style={{ color: "var(--fw-text-soft)" }}
           >
             {`{
   "verdict": "fire_detected",
@@ -387,7 +380,7 @@ export default function EmberLanding() {
       {/* PRIVACY */}
       <section className="max-w-6xl mx-auto px-6 py-20">
         <div
-          className="rounded-lg border border-white/10 p-8 sm:p-10 grid sm:grid-cols-[auto,1fr] gap-6 items-start"
+          className="rounded-lg border border-line p-8 sm:p-10 grid sm:grid-cols-[auto,1fr] gap-6 items-start"
           style={{ background: colors.char }}
         >
           <div
@@ -426,14 +419,14 @@ export default function EmberLanding() {
         </h2>
         <button
           className="rounded-md px-8 py-3 mt-2 font-medium"
-          style={{ background: colors.ember, color: colors.ash }}
+          style={{ background: colors.ember, color: colors.ink }}
         >
           Run a detection
         </button>
       </section>
 
       <footer
-        className="border-t border-white/10 py-8 text-center text-xs"
+        className="border-t border-line py-8 text-center text-xs"
         style={{ color: colors.smoke }}
       >
         Ember Fire Detection — built for early warning, not liability.

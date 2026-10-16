@@ -62,11 +62,11 @@ export default async function Page({
 
   return (
     <main
-      className="min-h-screen bg-[#0e0d0c] px-6 py-8 text-[#efe6d8]"
+      className="min-h-screen bg-page px-6 py-8 text-paper"
       style={{ fontFamily: "'IBM Plex Mono', monospace" }}
     >
       <div className="mx-auto max-w-7xl">
-        <Link href="/dashboard" className="text-sm text-[#ff5a1f]">
+        <Link href="/dashboard" className="text-sm text-ember">
           Back to dashboard
         </Link>
         <header className="mb-6 mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -78,7 +78,7 @@ export default async function Page({
               {upload?.upload_name ?? `Upload ${uploadId}`}
             </h1>
             {upload && (
-              <p className="mt-2 text-xs text-[#a89f92]">
+              <p className="mt-2 text-xs text-smoke">
                 Uploaded {new Date(upload.created_at).toLocaleString()}
               </p>
             )}
@@ -89,7 +89,7 @@ export default async function Page({
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {videos.map((video) => (
             <section key={video.label}>
-              <h2 className="mb-2 text-xs uppercase tracking-wider text-[#a89f92]">
+              <h2 className="mb-2 text-xs uppercase tracking-wider text-smoke">
                 {video.label}
               </h2>
               <video
@@ -107,42 +107,42 @@ export default async function Page({
 
         <section className="mt-8">
           <h2
-            className="mb-3 text-xs uppercase tracking-wider text-[#a89f92]"
+            className="mb-3 text-xs uppercase tracking-wider text-smoke"
             style={{ fontFamily: "'IBM Plex Mono', monospace" }}
           >
             Upload jobs
           </h2>
           {!upload ? (
-            <p className="text-sm text-[#a89f92]">Upload not found.</p>
+            <p className="text-sm text-smoke">Upload not found.</p>
           ) : jobsResponse && !jobsResponse.ok ? (
-            <p className="text-sm text-[#a89f92]">
+            <p className="text-sm text-smoke">
               Unable to load upload jobs.
             </p>
           ) : jobs.length === 0 ? (
-            <p className="text-sm text-[#a89f92]">
+            <p className="text-sm text-smoke">
               No jobs for this upload yet.
             </p>
           ) : (
-            <div className="divide-y divide-white/10 border-y border-white/10">
+            <div className="divide-y divide-line border-y border-line">
               {jobs.map((job) => (
                 <article
                   key={job.job_id}
                   className="grid gap-3 py-4 sm:grid-cols-4 sm:items-center"
                 >
                   <div>
-                    <p className="text-xs text-[#a89f92]">Job ID</p>
+                    <p className="text-xs text-smoke">Job ID</p>
                     <p className="mt-1 break-all text-sm">{job.job_id}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#a89f92]">Frames</p>
+                    <p className="text-xs text-smoke">Frames</p>
                     <p className="mt-1 text-sm">{job.frames}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#a89f92]">Top class</p>
+                    <p className="text-xs text-smoke">Top class</p>
                     <p className="mt-1 text-sm">{job.top_class}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#a89f92]">Accuracy</p>
+                    <p className="text-xs text-smoke">Accuracy</p>
                     <p className="mt-1 text-sm">
                       {formatAccuracy(job.overall_accuracy)}
                     </p>

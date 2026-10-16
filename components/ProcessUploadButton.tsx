@@ -48,7 +48,7 @@ export default function ProcessUploadButton({
         type="button"
         onClick={startProcessing}
         disabled={isProcessing}
-        className="inline-flex items-center gap-2 rounded-md bg-[#ff5a1f] px-4 py-2 text-sm font-medium text-[#0e0d0c] transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-md bg-ember px-4 py-2 text-sm font-medium text-ink transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
       >
         {isProcessing ? (
           <LoaderCircle size={16} className="animate-spin" />
@@ -66,19 +66,19 @@ export default function ProcessUploadButton({
       )}
       {jobResult && (
         <dl
-          className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-[#a89f92]"
+          className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-smoke"
           role="status"
         >
           <dt>Upload</dt>
-          <dd className="text-[#efe6d8]">{jobResult.upload_name}</dd>
+          <dd className="text-paper">{jobResult.upload_name}</dd>
           <dt>Job ID</dt>
-          <dd className="break-all text-[#efe6d8]">{jobResult.job_id}</dd>
+          <dd className="break-all text-paper">{jobResult.job_id}</dd>
           <dt>Frames</dt>
-          <dd className="text-[#efe6d8]">{jobResult.frames}</dd>
+          <dd className="text-paper">{jobResult.frames}</dd>
           <dt>Top class</dt>
-          <dd className="text-[#efe6d8]">{jobResult.top_class.trim()}</dd>
+          <dd className="text-paper">{jobResult.top_class.trim()}</dd>
           <dt>Accuracy</dt>
-          <dd className="text-[#efe6d8]">
+          <dd className="text-paper">
             {formatAccuracy(jobResult.overall_accuracy)}
           </dd>
         </dl>

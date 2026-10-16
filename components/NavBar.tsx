@@ -1,21 +1,15 @@
 "use client";
 import { useState } from "react";
-import { Flame, Menu, X } from "lucide-react";
+import { Flame, Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { colors } from "@/lib/theme";
 import { useAuth } from "./provider/AuthProvider";
+import { useTheme } from "./provider/ThemeProvider";
 import {
   UserContextType,
   UserPayloadType,
   useUser,
 } from "./provider/UserProvider";
-
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-};
 
 function UserChip({
   user,
@@ -28,14 +22,14 @@ function UserChip({
 }) {
   return (
     <div
-      className="flex items-center gap-3 rounded-full border border-white/10 py-1.5 pl-1.5 pr-4 min-w-0"
-      style={{ background: "rgba(255,255,255,0.05)" }}
+      className="flex items-center gap-3 rounded-full border border-line py-1.5 pl-1.5 pr-4 min-w-0"
+      style={{ background: "var(--fw-surface-soft)" }}
     >
       <div
         className={`${compact ? "w-10 h-10" : "w-9 h-9"} shrink-0 rounded-full flex items-center justify-center text-xs font-bold`}
         style={{
           background: `linear-gradient(135deg, ${colors.ember}, #ff8a4c)`,
-          color: colors.ash,
+          color: colors.ink,
           boxShadow: "0 0 0 2px rgba(255,90,31,0.35)",
         }}
       >
@@ -64,7 +58,7 @@ function AuthLinks({ mobile = false }: { mobile?: boolean }) {
     <>
       <a
         href="/login"
-        className="text-sm py-2 text-center border border-white/15 rounded-md"
+        className="text-sm py-2 text-center border border-line-strong rounded-md"
         style={{ color: colors.paper }}
       >
         Log in
@@ -72,7 +66,7 @@ function AuthLinks({ mobile = false }: { mobile?: boolean }) {
       <a
         href="/signup"
         className="text-sm py-2 text-center rounded-md font-medium"
-        style={{ background: colors.ember, color: colors.ash }}
+        style={{ background: colors.ember, color: colors.ink }}
       >
         Sign up
       </a>
@@ -89,11 +83,32 @@ function AuthLinks({ mobile = false }: { mobile?: boolean }) {
       <a
         href="/signup"
         className="rounded-full px-5 py-2 text-sm font-medium"
-        style={{ background: colors.ember, color: colors.ash }}
+        style={{ background: colors.ember, color: colors.ink }}
       >
         Sign up
       </a>
     </>
+  );
+}
+
+function ThemeToggle({ mobile = false }: { mobile?: boolean }) {
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === "dark";
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      className={`flex items-center justify-center rounded-full border border-line transition-colors hover:border-line-strong ${
+        mobile ? "gap-2 py-2 text-sm" : "h-9 w-9"
+      }`}
+      style={{ color: colors.paper }}
+    >
+      {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      {mobile && <span>{isDark ? "Light mode" : "Dark mode"}</span>}
+    </button>
   );
 }
 
@@ -117,9 +132,9 @@ export default function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-white/10 backdrop-blur"
+      className="sticky top-0 z-50 border-b border-line backdrop-blur"
       style={{
-        background: "rgba(14,13,12,0.85)",
+        background: "var(--fw-blur-bg)",
         fontFamily: "'IBM Plex Mono', monospace",
       }}
     >
@@ -145,7 +160,7 @@ export default function Navbar() {
             <a
               key={l.label}
               href={l.href}
-              className="hover:text-[#efe6d8] transition-colors"
+              className="hover:text-paper transition-colors"
             >
               {l.label}
             </a>
@@ -154,6 +169,7 @@ export default function Navbar() {
 
         {/* Desktop Auth / User Info */}
         <div className="hidden sm:flex items-center gap-3">
+          <ThemeToggle />
           {isAuthenticated && user ? (
             <UserChip user={user} initials={initials} />
           ) : (
@@ -198,7 +214,7 @@ export default function Navbar() {
       >
         <div className="overflow-hidden">
           <div
-            className={`border-t border-white/10 px-6 py-4 space-y-4 transition-transform duration-300 ease-out ${
+            className={`border-t border-line px-6 py-4 space-y-4 transition-transform duration-300 ease-out ${
               open ? "translate-y-0" : "-translate-y-2"
             }`}
             style={{ background: colors.char }}
@@ -212,7 +228,7 @@ export default function Navbar() {
                   key={l.label}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="hover:text-[#efe6d8]"
+                  className="hover:text-paper"
                 >
                   {l.label}
                 </a>
@@ -221,6 +237,7 @@ export default function Navbar() {
 
             {/* Mobile Auth / User Info */}
             <div className="flex flex-col gap-2 pt-2">
+              <ThemeToggle mobile />
               {isAuthenticated && user ? (
                 <UserChip user={user} initials={initials} compact />
               ) : (

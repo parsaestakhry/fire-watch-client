@@ -5,6 +5,8 @@ import Navbar from "@/components/NavBar";
 import { verifySession } from "@/lib/session";
 import { AuthProvider } from "@/components/provider/AuthProvider";
 import { UserProvider } from "@/components/provider/UserProvider";
+import { ThemeProvider } from "@/components/provider/ThemeProvider";
+import { themeInitScript } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,14 +31,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <AuthProvider initialAuthState={initialAuthState}>
-          <UserProvider initialUser={user}>
-            <Navbar /> {children}
-          </UserProvider>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider initialAuthState={initialAuthState}>
+            <UserProvider initialUser={user}>
+              <Navbar /> {children}
+            </UserProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

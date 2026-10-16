@@ -3,15 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Flame, ArrowLeft } from "lucide-react";
-
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-  emberDeep: "#c73e0a",
-};
+import { colors } from "@/lib/theme";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -34,7 +26,7 @@ function Divider() {
       className="h-px"
       style={{
         background:
-          "linear-gradient(90deg,transparent,rgba(239,230,216,0.25),transparent)",
+          "linear-gradient(90deg,transparent,var(--fw-line-gradient),transparent)",
       }}
     />
   );
@@ -72,7 +64,7 @@ function Section({
 function Card({ children }: { children: ReactNode }) {
   return (
     <div
-      className="rounded-lg border border-white/10 p-5"
+      className="rounded-lg border border-line p-5"
       style={{ background: colors.char }}
     >
       {children}
@@ -83,12 +75,12 @@ function Card({ children }: { children: ReactNode }) {
 function Code({ title, children }: { title?: string; children: string }) {
   return (
     <div
-      className="overflow-hidden rounded-lg border border-white/10"
+      className="overflow-hidden rounded-lg border border-line"
       style={{ background: colors.char }}
     >
       {title && (
         <div
-          className="border-b border-white/10 px-4 py-2 text-xs"
+          className="border-b border-line px-4 py-2 text-xs"
           style={{ color: colors.smoke }}
         >
           {title}
@@ -96,7 +88,7 @@ function Code({ title, children }: { title?: string; children: string }) {
       )}
       <pre
         className="overflow-x-auto p-4 text-xs leading-relaxed"
-        style={{ color: "rgba(239,230,216,0.85)" }}
+        style={{ color: "var(--fw-text-soft)" }}
       >
         {children}
       </pre>
@@ -119,7 +111,7 @@ function Steps({ items }: { items: [string, string, string][] }) {
             {index < items.length - 1 && (
               <span
                 className="mt-2 hidden w-px flex-1 sm:block"
-                style={{ background: "rgba(239,230,216,0.12)" }}
+                style={{ background: "var(--fw-line)" }}
               />
             )}
           </div>
@@ -157,13 +149,13 @@ function Callout({ children }: { children: ReactNode }) {
 
 /* ---------- shared table styling ---------- */
 
-const tableWrap = "overflow-hidden rounded-lg border border-white/10";
+const tableWrap = "overflow-hidden rounded-lg border border-line";
 const tableBase = "w-full border-collapse text-left text-xs";
 
 function Th({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <th
-      className={`border-b border-white/10 px-3 py-2.5 font-medium whitespace-nowrap ${className}`}
+      className={`border-b border-line px-3 py-2.5 font-medium whitespace-nowrap ${className}`}
       style={{ color: colors.smoke }}
     >
       {children}
@@ -173,7 +165,7 @@ function Th({ children, className = "" }: { children: ReactNode; className?: str
 
 function Td({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <td className={`border-b border-white/5 px-3 py-2.5 align-top ${className}`}>
+    <td className={`border-b border-line-subtle px-3 py-2.5 align-top ${className}`}>
       {children}
     </td>
   );
@@ -183,7 +175,7 @@ function Path({ children }: { children: ReactNode }) {
   return (
     <code
       className="rounded px-1.5 py-0.5 text-[11px]"
-      style={{ background: "rgba(255,255,255,0.06)", color: colors.ember }}
+      style={{ background: "var(--fw-surface-soft)", color: colors.ember }}
     >
       {children}
     </code>
@@ -217,7 +209,7 @@ export default function DocsPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="block transition-colors hover:text-[#efe6d8]"
+                  className="block transition-colors hover:text-paper"
                   style={{ color: colors.smoke }}
                 >
                   {section.label}

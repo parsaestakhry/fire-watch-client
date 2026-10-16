@@ -20,14 +20,7 @@ import {
   X,
   Flame,
 } from "lucide-react";
-
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-};
+import { colors } from "@/lib/theme";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -61,12 +54,12 @@ export function DashboardShell({
     >
       {/* SIDEBAR */}
       <aside
-        className={`fixed sm:static z-40 inset-y-0 left-0 w-60 border-r border-white/10 flex flex-col transition-transform sm:translate-x-0 ${
+        className={`fixed sm:static z-40 inset-y-0 left-0 w-60 border-r border-line flex flex-col transition-transform sm:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         style={{ background: colors.char }}
       >
-        <div className="flex items-center gap-2 px-6 py-5 border-b border-white/10">
+        <div className="flex items-center gap-2 px-6 py-5 border-b border-line">
           <Flame size={20} color={colors.ember} fill={colors.ember} />
           <Link
             href="/"
@@ -95,7 +88,7 @@ export function DashboardShell({
                   aria-disabled="true"
                   title="Not implemented yet"
                   className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm cursor-not-allowed"
-                  style={{ color: "rgba(168,159,146,0.5)" }}
+                  style={{ color: colors.smoke, opacity: 0.5 }}
                 >
                   {content}
                 </span>
@@ -120,7 +113,7 @@ export function DashboardShell({
           })}
         </nav>
 
-        <div className="px-3 py-4 border-t border-white/10">
+        <div className="px-3 py-4 border-t border-line">
           <Link
             href="/login"
             className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm"
@@ -142,8 +135,8 @@ export function DashboardShell({
       {/* MAIN */}
       <div className="flex-1 min-w-0">
         <header
-          className="flex items-center justify-between gap-4 px-6 py-4 border-b border-white/10 sticky top-0 z-20"
-          style={{ background: "rgba(14,13,12,0.9)" }}
+          className="flex items-center justify-between gap-4 px-6 py-4 border-b border-line sticky top-0 z-20"
+          style={{ background: "var(--fw-blur-bg)" }}
         >
           <div className="flex items-center gap-3 min-w-0">
             <button

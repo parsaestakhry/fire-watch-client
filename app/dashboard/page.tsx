@@ -10,21 +10,13 @@ import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { findUniqueUploadByName } from "@/lib/alerts";
 import { formatAccuracy } from "@/lib/format";
 import { useDashboardData } from "@/lib/dashboard-data";
-
-const colors = {
-  ash: "#0e0d0c",
-  char: "#17140f",
-  smoke: "#a89f92",
-  paper: "#efe6d8",
-  ember: "#ff5a1f",
-  emberDeep: "#c73e0a",
-};
+import { colors } from "@/lib/theme";
 
 const MAX_SIZE = 100 * 1024 * 1024;
 const MAX_SIZE_LABEL = "100 MB";
 
 const inputClass =
-  "w-full rounded-md bg-transparent border border-white/15 px-3 py-2.5 text-sm outline-none focus:border-[#ff5a1f] transition-colors";
+  "w-full rounded-md bg-transparent border border-line-strong px-3 py-2.5 text-sm outline-none focus:border-ember transition-colors";
 
 function Modal({
   title,
@@ -41,7 +33,7 @@ function Modal({
       style={{ background: "rgba(0,0,0,0.6)" }}
     >
       <div
-        className="modal-card w-full max-w-sm rounded-lg border border-white/10 p-6"
+        className="modal-card w-full max-w-sm rounded-lg border border-line p-6"
         style={{ background: colors.char }}
       >
         <div className="flex items-center justify-between mb-5">
@@ -177,7 +169,7 @@ export default function Dashboard() {
         <button
           onClick={() => setAddCameraOpen(true)}
           className="flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium"
-          style={{ background: colors.ember, color: colors.ash }}
+          style={{ background: colors.ember, color: colors.ink }}
         >
           <Plus size={15} />
           Add camera
@@ -199,7 +191,7 @@ export default function Dashboard() {
         {stats.map(({ value, label }) => (
           <div
             key={label}
-            className="rounded-lg border border-white/10 p-5"
+            className="rounded-lg border border-line p-5"
             style={{ background: colors.char }}
           >
             <div
@@ -221,7 +213,7 @@ export default function Dashboard() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* UPLOAD PANEL */}
         <div
-          className="lg:col-span-1 rounded-lg border border-dashed border-white/20 p-8 flex flex-col items-center justify-center text-center"
+          className="lg:col-span-1 rounded-lg border border-dashed border-line-strong p-8 flex flex-col items-center justify-center text-center"
           style={{ background: colors.char }}
         >
           <UploadCloud size={28} color={colors.smoke} />
@@ -232,7 +224,7 @@ export default function Dashboard() {
           <button
             onClick={() => setUploadOpen(true)}
             className="rounded-md px-5 py-2 text-sm font-medium w-full"
-            style={{ background: colors.ember, color: colors.ash }}
+            style={{ background: colors.ember, color: colors.ink }}
           >
             Upload file
           </button>
@@ -240,10 +232,10 @@ export default function Dashboard() {
 
         {/* RECENT DETECTIONS */}
         <div
-          className="lg:col-span-2 rounded-lg border border-white/10 overflow-hidden"
+          className="lg:col-span-2 rounded-lg border border-line overflow-hidden"
           style={{ background: colors.char }}
         >
-          <div className="px-5 py-3 text-sm border-b border-white/10">
+          <div className="px-5 py-3 text-sm border-b border-line">
             Recent detections
           </div>
           <div>
@@ -305,7 +297,7 @@ export default function Dashboard() {
         {latestJob && latestUpload && (
           <Link
             href={`/dashboard/uploads/${latestUpload.id}`}
-            className="text-xs px-4 py-2 rounded-md border border-white/15 shrink-0"
+            className="text-xs px-4 py-2 rounded-md border border-line-strong shrink-0"
             style={{ color: colors.paper }}
           >
             View upload
@@ -355,7 +347,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setAddCameraOpen(false)}
-                className="flex-1 rounded-md py-2.5 text-sm border border-white/15"
+                className="flex-1 rounded-md py-2.5 text-sm border border-line-strong"
                 style={{ color: colors.paper }}
               >
                 Cancel
@@ -365,7 +357,7 @@ export default function Dashboard() {
                 disabled
                 title="Camera streams are not wired up yet"
                 className="flex-1 rounded-md py-2.5 text-sm font-medium disabled:opacity-40"
-                style={{ background: colors.ember, color: colors.ash }}
+                style={{ background: colors.ember, color: colors.ink }}
               >
                 Add camera
               </button>
@@ -406,7 +398,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 rounded-md border border-white/15 px-3 py-2.5 text-sm transition-colors hover:border-[#ff5a1f]"
+                className="w-full flex items-center justify-center gap-2 rounded-md border border-line-strong px-3 py-2.5 text-sm transition-colors hover:border-ember"
                 style={{ color: colors.paper }}
               >
                 <UploadCloud size={15} />
@@ -430,7 +422,7 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={closeUpload}
-                className="flex-1 rounded-md py-2.5 text-sm border border-white/15"
+                className="flex-1 rounded-md py-2.5 text-sm border border-line-strong"
                 style={{ color: colors.paper }}
               >
                 Cancel
@@ -439,7 +431,7 @@ export default function Dashboard() {
                 type="submit"
                 disabled={uploading}
                 className="flex-1 rounded-md py-2.5 text-sm font-medium disabled:opacity-50"
-                style={{ background: colors.ember, color: colors.ash }}
+                style={{ background: colors.ember, color: colors.ink }}
               >
                 {uploading ? "Uploading..." : "Upload"}
               </button>

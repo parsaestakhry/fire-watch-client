@@ -1,2 +1,70 @@
 @import "tailwindcss";
 @plugin "daisyui";
+
+/*
+ * Ember theme tokens.
+ *
+ * Dark is the default. Setting `data-theme="light"` on <html> swaps every
+ * token, which in turn re-themes both inline `var(--fw-*)` styles and the
+ * Tailwind utilities generated below.
+ */
+:root {
+  color-scheme: dark;
+
+  --fw-page: #0e0d0c;
+  --fw-surface: #17140f;
+  --fw-smoke: #a89f92;
+  --fw-paper: #efe6d8;
+  --fw-ember: #ff5a1f;
+  --fw-ember-deep: #c73e0a;
+  --fw-ink: #0e0d0c;
+
+  --fw-line-subtle: rgba(255, 255, 255, 0.05);
+  --fw-line: rgba(255, 255, 255, 0.1);
+  --fw-line-strong: rgba(255, 255, 255, 0.15);
+  --fw-line-gradient: rgba(239, 230, 216, 0.25);
+  --fw-surface-soft: rgba(255, 255, 255, 0.05);
+  --fw-surface-strong: rgba(255, 255, 255, 0.12);
+  --fw-text-soft: rgba(239, 230, 216, 0.85);
+  --fw-blur-bg: rgba(14, 13, 12, 0.88);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --fw-page: #f4efe6;
+  --fw-surface: #fbf7f0;
+  --fw-smoke: #6f6355;
+  --fw-paper: #1a140f;
+  --fw-ember: #e14a10;
+  --fw-ember-deep: #c73e0a;
+  --fw-ink: #0e0d0c;
+
+  --fw-line-subtle: rgba(23, 20, 15, 0.06);
+  --fw-line: rgba(23, 20, 15, 0.12);
+  --fw-line-strong: rgba(23, 20, 15, 0.18);
+  --fw-line-gradient: rgba(23, 20, 15, 0.22);
+  --fw-surface-soft: rgba(23, 20, 15, 0.05);
+  --fw-surface-strong: rgba(23, 20, 15, 0.1);
+  --fw-text-soft: rgba(26, 20, 15, 0.82);
+  --fw-blur-bg: rgba(244, 239, 230, 0.88);
+}
+
+/*
+ * Expose the tokens to Tailwind so utilities such as `border-line`,
+ * `bg-surface`, `text-ember`, and `divide-line` follow the active theme.
+ * `inline` keeps the generated utilities pointing at the live custom
+ * properties instead of copying their values at build time.
+ */
+@theme inline {
+  --color-page: var(--fw-page);
+  --color-surface: var(--fw-surface);
+  --color-smoke: var(--fw-smoke);
+  --color-paper: var(--fw-paper);
+  --color-ember: var(--fw-ember);
+  --color-ember-deep: var(--fw-ember-deep);
+  --color-ink: var(--fw-ink);
+  --color-line: var(--fw-line);
+  --color-line-subtle: var(--fw-line-subtle);
+  --color-line-strong: var(--fw-line-strong);
+}
