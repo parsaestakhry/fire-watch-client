@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# 🔥 Ember: Fire Watch Web Client
 
-First, run the development server:
+**The Next.js web app of Ember. Users upload videos, run AI smoke and fire detection, watch the annotated results and review the alerts.**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![daisyUI](https://img.shields.io/badge/daisyUI-5A0EF8?logo=daisyui&logoColor=white)
+
+Part of **Ember (Fire Watch)** · [Backend API](https://github.com/parsaestakhry/fire-watch-api-v2) · [AI service](https://github.com/parsaestakhry/Smoke-Fire-Detection)
+
+</div>
+
+---
+
+## Overview
+
+Ember is a full-stack platform for detecting smoke and fire in video. This repository is the frontend: a Next.js App Router application that talks to the [NestJS API](https://github.com/parsaestakhry/fire-watch-api-v2), which in turn runs a fine-tuned [YOLO26n model](https://github.com/parsaestakhry/Smoke-Fire-Detection).
+
+```
+Upload video  →  Process with YOLO26n  →  Watch annotated result  →  Review fire/smoke alerts
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+<!-- Tip: add a screenshot or short GIF of the dashboard here, e.g. ![Dashboard](docs/dashboard.gif) -->
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- 🔐 **Secure sessions**: login and sign-up through Server Actions; tokens are kept in **httpOnly cookies** and checked on the server, never exposed to client JavaScript.
+- 📤 **Upload and process**: upload a video from the dashboard and start a detection job with one click.
+- 📺 **Side-by-side playback**: stream the original and the AI-annotated video. Route handlers proxy the streams and pass `Range` headers through, so seeking works.
+- 🚨 **Alerts view**: processed jobs that the model flagged as `fire` or `smoke` become alerts, which you can acknowledge. The selection rules live in a single, dependency-free module (`lib/alerts.ts`).
+- 📚 **In-app docs**: a `/docs` page explains how the system works.
+- 🌗 **Theming and toasts**: a theme provider and toast notifications, styled with Tailwind CSS and daisyUI.
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+| Route | Description |
+| --- | --- |
+| `/` | Landing page |
+| `/login`, `/signup` | Authentication |
+| `/dashboard` | Uploads overview, upload dialog, detection status |
+| `/dashboard/uploads/[id]` | Original and annotated video, detection results |
+| `/dashboard/alerts` | Fire and smoke alerts with acknowledgement |
+| `/docs` | Documentation |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Getting started
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Requirements: Node.js 20+, and the [Ember API](https://github.com/parsaestakhry/fire-watch-api-v2) running on `http://localhost:8000`.
 
-## Deploy on Vercel
+```bash
+git clone https://github.com/parsaestakhry/fire-watch-client.git
+cd fire-watch-client
+npm install
+npm run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open [http://localhost:3000](http://localhost:3000). The API address is set in [`app/config/config.ts`](app/config/config.ts).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+
+## Project structure
+
+```
+app/
+├── actions.ts                 # Server Actions: login, sign-up, logout (httpOnly cookies)
+├── api/uploads/[id]/          # Route handlers: process, stream, processed stream
+├── dashboard/                 # Dashboard, upload detail, alerts
+├── docs/  login/  signup/
+components/                    # NavBar, UploadCard, DashboardShell, providers
+lib/                           # session, alerts rules, formatting, theme
+```
+
+## Author
+
+**Parsa Estakhri**: M.Sc. Embedded Systems Engineering, University of Freiburg
+[GitHub](https://github.com/parsaestakhry) · [LinkedIn](https://www.linkedin.com/in/parsa-estakhri)
